@@ -2,7 +2,13 @@
 
 See the [Hyderabad integration audit](hyderabad-integration-audit.md) for the current scope, source verification findings and teammate checklist.
 
-This release connects the frontend's overview, station locations, hour-by-hour history and common-window comparison to the Go public API. The Lambda processor validates LIVE gzip archives, records canonical readings and corrections in DynamoDB, and computes hourly projections. The public API uses the same reviewed catalog version and reads the projected hours. Public AQI, ward operations, account sign-in, advisories, notifications and controlled DEMO require their remaining application and approval work. The production frontend leaves those prototype actions out of its navigation.
+This release connects the frontend's overview, station locations, hour-by-hour history and common-window comparison to the Go public API. The Lambda processor validates LIVE gzip archives, records canonical readings and corrections in DynamoDB, and computes hourly projections. The public API uses the same reviewed catalog version and reads the projected hours. Public AQI, ward operations, account administration, advisories, notifications and controlled DEMO require their remaining application and approval work. The production frontend leaves those prototype actions out of its navigation.
+
+## Two-instance EC2 deployment
+
+For the public-edge plus private-API layout, use `node scripts/release.mjs` and `node scripts/deploy.mjs` with the `DEPLOY_*` settings in the root `.env`. They work on Linux, macOS and Windows. The [deployment runbook](../../deploy/README.md) describes the bundles, the Nginx edge, the systemd units and the first-administrator seeding. The PowerShell build below still produces the original flat artifact set.
+
+Sign-in in `APP_ENV=dev` needs `AUTH_TABLE` (string `PK` and `SK`, TTL on `ttlEpoch`) and `TRUSTED_PROXY_CIDRS` set to the edge subnet. The API role needs `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `Query` and `ConditionCheckItem` on that table. Without `AUTH_TABLE`, sign-in answers 503.
 
 ## Build
 

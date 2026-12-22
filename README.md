@@ -41,3 +41,15 @@ With the approved local catalog in `.env`, `node scripts/local.mjs api` watches 
 A catalog tells the collector which instruments to read at each station and tells the API which sensor represents each metric. It also records the start time for the project. Leave `LIVE_CATALOG_PATH` empty while the draft is under review. Never point it at a fixture, seed list or unreviewed draft. Once approved, use the existing file's absolute path or a path relative to the root. A file under `.local/` stays out of Git.
 
 Discovery saves local files in `ingestion/out/metadata/openaq/` and `ingestion/out/review/`. Collection writes separate LIVE and DEMO archives. Verification discards its memory store on exit. See [ingestion](ingestion/README.md) and [application release](backend/docs/application-release.md) for component details.
+
+## Deploying to AWS
+
+The target layout has two EC2 instances. The public instance runs the Nginx edge and the static web server; the private API instance is reachable only from it. Fill the `DEPLOY_*` block in `.env`, then run:
+
+```sh
+node scripts/release.mjs --check   # validate settings
+node scripts/release.mjs           # build bundles into release/<version>/
+node scripts/deploy.mjs all        # upload and install via SSH (ProxyJump to the API)
+```
+
+[deploy/README.md](deploy/README.md) covers the AWS resources to create first, TLS, seeding the first administrator, verification and rollback.

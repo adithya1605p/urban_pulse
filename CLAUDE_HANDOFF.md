@@ -79,7 +79,7 @@ Implemented public capabilities include:
 
 TV Display was removed at the user's request. Do not reintroduce the route, component, navigation item, acceptance test, or production bundle content.
 
-The visual prototype and role-picker screens remain development-only under `frontend/src/App.tsx` and `frontend/src/components/SignInModal.tsx`. They are not authentication.
+The visual prototype and role-picker screens remain development-only under `frontend/src/App.tsx` and `frontend/src/components/SignInModal.tsx`. They are not authentication. The production observatory has real server-backed sign-in (`frontend/src/api/session.ts`, `useSession.ts`, `components/AccountControl.tsx`). After sign-in it says plainly that operator tools are not in this release yet.
 
 ### Backend public API
 
@@ -243,6 +243,18 @@ node scripts/local.mjs collect
   - 200 from public stations throughout
 
   The API log contained no password or hash.
+- Durable auth and deployment slice, 2026-12-22:
+  - The DynamoDB auth adapter passed the shared `authtest` contract on DynamoDB Local. The contract includes concurrent username reservation and concurrent failure counting.
+  - `node scripts/release.mjs` built bundles from a test env file. Checksums verified, the OpenAQ key was absent from `dist`, and both Nginx configs passed `nginx -t`.
+  - A full chain of Docker Nginx edge with TLS, compiled API and DynamoDB Local, with the admin seeded by `urbanpulse-admin seed --auth-table`, returned:
+    - 401 for a wrong password
+    - 200 with `__Host-env_session` (`Secure`, `HttpOnly`)
+    - 403 for logout without CSRF and 204 with it
+    - 401 afterwards
+    - JSON 404 for non-v1 `/api` paths
+    - the SPA for deep links
+  - Headless Chrome confirmed sign-in, the error state, reload persistence, the account menu, sign-out and the mobile header.
+  - No passwords appeared in any log.
 - Fictional producer-to-processor verification passed with `inserted=1 duplicates=0 rejected=0 skipped=0`.
 - Linux amd64 artifacts were rebuilt in `release/92ad644/`.
 
@@ -293,12 +305,18 @@ Status on 2026-12-22. These are implemented and tested:
 - `adminctl seed` and the local accounts file
 - the OpenAPI `0.3.0-proposed` auth section
 
+Also done:
+
+- `internal/adapter/dynamo/auth.go` implements the durable `AuthStore` on `AUTH_TABLE`, using the keys documented on the port. It has strongly consistent reads, a three-item conditional transaction for user, username reservation and safe `USERS` pointer, and `ttlEpoch` on sessions and login windows.
+- Memory and DynamoDB adapters share the contract in `internal/adapter/authtest`.
+- `APP_ENV=dev` with `AUTH_TABLE` uses it with the `__Host-env_session` Secure cookie. Without `AUTH_TABLE`, sign-in stays 503, with no memory fallback.
+- `adminctl seed --auth-table <table>` creates accounts there.
+- Production frontend sign-in replaces any need for the role picker. The CSRF token is kept in memory only.
+
 Still open:
 
-- A DynamoDB `AuthStore` adapter against `urbanpulse-dev-auth`, with strongly consistent reads, a username reservation transaction and TTL on sessions and rate counters, plus `APP_ENV=dev` wiring. Dev deliberately answers 503 until then, with no memory fallback.
-- An `adminctl seed` target for that table.
-- Admin account routes.
-- Replacing the frontend role picker with server-backed sign-in. Keep `csrfToken` in memory only and clear private query caches on logout.
+- Admin account routes (create, list, disable, password reset; each bumps `authVersion` where needed).
+- Clearing private query caches on logout once private routes exist.
 - Agreeing the proposed 8 hour session, 15 to 128 byte password policy and rate-limit values with the team.
 
 ### 3. Implement ward data and workspace routes
@@ -378,6 +396,6 @@ Keep scheduler activation disabled until one real post-T0 archive passes the com
 3. Wait for the next eligible completed tick, then run `node scripts/local.mjs collect`.
 4. Confirm the local API consumes the archive and that `/api/v1/public/stations/{id}/readings` contains a genuine observed period.
 5. Done: local archive watcher regression test, plus the fix that stops retrying unchanged rejected archives.
-6. Done locally: authentication vertical slice (see section 2). Next, add the DynamoDB auth adapter and the frontend sign-in integration.
+6. Done: authentication end to end, local and DynamoDB (see section 2), plus the two-instance AWS deployment kit (`deploy/README.md`, `scripts/release.mjs`, `scripts/deploy.mjs`, driven by `DEPLOY_*` in `.env`). Provisioning is still the AWS teammate's; the kit never calls AWS APIs.
 7. Update this handoff and the integration audit whenever a cross-team contract changes.
 
