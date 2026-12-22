@@ -1,1 +1,5 @@
 /release/
+/.env
+/.env.*
+!/.env.example
+/.local/
