@@ -4,11 +4,34 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/config"
+	"github.com/adithya1605p/urban_pulse/internal/health"
+	httptransport "github.com/adithya1605p/urban_pulse/internal/transport/http"
 )
+
+func TestDevFailsClosedWithoutDurablePublicData(t *testing.T) {
+	publicService, err := publicQueryService(config.Config{AppEnv: "dev"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := httptransport.NewRouter(slog.New(slog.DiscardHandler), health.NewService(nil), publicService)
+	for path, want := range map[string]int{
+		"/healthz":                http.StatusOK,
+		"/readyz":                 http.StatusServiceUnavailable,
+		"/api/v1/public/stations": http.StatusServiceUnavailable,
+	} {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != want {
+			t.Errorf("%s returned %d, want %d", path, response.Code, want)
+		}
+	}
+}
 
 func TestRunAPIShutdown(t *testing.T) {
 

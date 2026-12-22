@@ -11,10 +11,11 @@ import (
 )
 
 type Config struct {
-	AppEnv    string
-	HTTPAddr  string
-	AppOrigin string
-	LogLevel  slog.Level
+	AppEnv           string
+	HTTPAddr         string
+	AppOrigin        string
+	LogLevel         slog.Level
+	LocalCatalogPath string
 }
 
 func Load() (Config, error) {
@@ -28,8 +29,12 @@ func Load() (Config, error) {
 	case "local":
 		cfg.HTTPAddr = envOr("HTTP_ADDR", "127.0.0.1:8080")
 		cfg.AppOrigin = envOr("APP_ORIGIN", "http://localhost:5173")
+		cfg.LocalCatalogPath = os.Getenv("LOCAL_CATALOG_PATH")
 
 	case "dev":
+		if os.Getenv("LOCAL_CATALOG_PATH") != "" {
+			return Config{}, fmt.Errorf("LOCAL_CATALOG_PATH requires APP_ENV=local")
+		}
 		cfg.HTTPAddr = os.Getenv("HTTP_ADDR")
 		cfg.AppOrigin = os.Getenv("APP_ORIGIN")
 

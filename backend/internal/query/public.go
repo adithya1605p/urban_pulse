@@ -6,10 +6,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"maps"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/adithya1605p/urban_pulse/internal/aggregate"
+	"github.com/adithya1605p/urban_pulse/internal/catalog"
 	"github.com/adithya1605p/urban_pulse/internal/clock"
 	"github.com/adithya1605p/urban_pulse/internal/contracts/httpdto"
 	"github.com/adithya1605p/urban_pulse/internal/domain"
@@ -23,6 +26,8 @@ var (
 	ErrInvalidTimestamp = errors.New("invalid public timestamp")
 	ErrRunRequired      = errors.New("demo run ID is required")
 	ErrStationNotFound  = errors.New("station not found")
+	ErrDemoUnavailable  = errors.New("public demo runs are unavailable")
+	ErrHourRead         = errors.New("hourly data unavailable")
 )
 
 type Station struct {
@@ -37,22 +42,25 @@ type Station struct {
 	InventoryStatus  string
 	Enabled          bool
 	Verified         bool
-	Sensors          map[domain.Metric]string
+	References       map[domain.Metric]catalog.Reference
 	BoundaryVersion  string
 }
 
 type Service struct {
-	stations []Station
-	hours    ports.HourlyRepository
-	now      func() time.Time
+	stations        []Station
+	hours           ports.HourReader
+	now             func() time.Time
+	t0              time.Time
+	boundaryVersion string
+	seedCount       int
 }
 
-func NewService(stations []Station, hours ports.HourlyRepository, now func() time.Time) (*Service, error) {
+func NewService(stations []Station, hours ports.HourReader, now func() time.Time) (*Service, error) {
 	if now == nil {
 		now = time.Now
 	}
-	if len(stations) == 0 {
-		return nil, errors.New("query catalog is empty")
+	if len(stations) == 0 || len(stations) > ports.MaxOverviewStations {
+		return nil, errors.New("invalid query catalog size")
 	}
 	copyStations := make([]Station, len(stations))
 	copy(copyStations, stations)
@@ -60,10 +68,17 @@ func NewService(stations []Station, hours ports.HourlyRepository, now func() tim
 		if copyStations[i].ID == "" || copyStations[i].Name == "" || copyStations[i].Provider == "" {
 			return nil, errors.New("query catalog contains invalid station")
 		}
-		copyStations[i].Sensors = cloneSensors(copyStations[i].Sensors)
+		copyStations[i].References = maps.Clone(copyStations[i].References)
+		copyStations[i].Latitude = cloneFloat(copyStations[i].Latitude)
+		copyStations[i].Longitude = cloneFloat(copyStations[i].Longitude)
 	}
 	sort.Slice(copyStations, func(i, j int) bool { return copyStations[i].ID < copyStations[j].ID })
-	return &Service{stations: copyStations, hours: hours, now: now}, nil
+	for i := 1; i < len(copyStations); i++ {
+		if copyStations[i-1].ID == copyStations[i].ID {
+			return nil, errors.New("duplicate query station")
+		}
+	}
+	return &Service{stations: copyStations, hours: hours, now: now, seedCount: len(stations)}, nil
 }
 
 func ParseDataset(value string) (domain.Dataset, error) {
@@ -107,14 +122,11 @@ func ParseWindow(value string) (time.Duration, error) {
 }
 
 func ParseUTC(value string) (time.Time, error) {
-	if value == "" || !strings.HasSuffix(value, "Z") {
+	parsed, err := clock.ParseUTC(value)
+	if err != nil {
 		return time.Time{}, ErrInvalidTimestamp
 	}
-	parsed, err := time.Parse(time.RFC3339Nano, value)
-	if err != nil || parsed.Location() != time.UTC {
-		return time.Time{}, ErrInvalidTimestamp
-	}
-	return parsed.UTC(), nil
+	return parsed, nil
 }
 
 func (s *Service) Stations(ctx context.Context, dataset domain.Dataset, runIDs ...string) (httpdto.StationsResponse, error) {
@@ -143,40 +155,72 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 	if err := ctx.Err(); err != nil {
 		return httpdto.OverviewResponse{}, err
 	}
+	unit, ok := metric.CanonicalUnit()
+	if !ok || metric == domain.MetricNoise {
+		return httpdto.OverviewResponse{}, ErrInvalidMetric
+	}
+	if window != time.Hour && window != 6*time.Hour && window != 24*time.Hour && window != 7*24*time.Hour {
+		return httpdto.OverviewResponse{}, ErrInvalidWindow
+	}
+	if stationID != "" {
+		if _, found := s.findStation(stationID); !found {
+			return httpdto.OverviewResponse{}, ErrStationNotFound
+		}
+	}
 	now := s.now().UTC()
+	end, err := clock.ISTHourStart(now)
+	if err != nil {
+		return httpdto.OverviewResponse{}, err
+	}
+	start := end.Add(-window)
+	hoursPerStation := int(window / time.Hour)
+	offsets := make(map[string]int)
+	var keys []domain.DirtyHour
+	if s.hours != nil && metric.IsRawMetric() && !s.t0.IsZero() && !start.Before(s.t0) {
+		for _, station := range s.stations {
+			if reference, exists := station.References[metric]; exists {
+				offsets[station.ID] = len(keys)
+				keys = appendHourKeys(keys, reference.SensorID, metric, start, end)
+			}
+		}
+	}
+	statuses, err := s.readHours(ctx, keys)
+	if err != nil {
+		return httpdto.OverviewResponse{}, err
+	}
 	stations := make([]httpdto.Station, 0, len(s.stations))
 	metrics := make([]httpdto.StationMetric, 0, len(s.stations))
+	var selected *httpdto.Station
+	readings := []httpdto.Reading{}
 	for _, station := range s.stations {
-		stations = append(stations, s.stationDTO(station, dataset))
-		reading, reason := s.latestMetric(ctx, station, dataset, metric, window, runID, now)
+		dto := s.stationDTO(station, dataset)
+		var hourly []ports.HourRead
+		if offset, exists := offsets[station.ID]; exists {
+			hourly = statuses[offset : offset+hoursPerStation]
+		}
+		reading, reason := s.windowMetric(station, metric, start, end, now, hourly)
 		item := httpdto.StationMetric{StationID: station.ID, Reading: reading}
 		if reason != "" {
 			item.Reason = stringPtr(reason)
 		}
+		if reading != nil {
+			dto.LastMeasuredAt = reading.MeasuredAt
+			if reading.Quality == domain.QualityValid && dto.WardID != nil {
+				dto.Coverage = "MEASURED_AT_STATION"
+			}
+		}
 		metrics = append(metrics, item)
-	}
-	var selected *httpdto.Station
-	var readings []httpdto.Reading
-	if stationID != "" {
-		station, found := s.findStation(stationID)
-		if !found {
-			return httpdto.OverviewResponse{}, ErrStationNotFound
+		stations = append(stations, dto)
+		if station.ID == stationID {
+			selected = &dto
+			if reading != nil {
+				readings = append(readings, *reading)
+			}
 		}
-		dto := s.stationDTO(station, dataset)
-		selected = &dto
-		if reading, _ := s.latestMetric(ctx, station, dataset, metric, window, runID, now); reading != nil {
-			readings = []httpdto.Reading{*reading}
-		} else {
-			readings = []httpdto.Reading{}
-		}
-	} else {
-		readings = []httpdto.Reading{}
 	}
 	coverage := s.coverage(metrics, now)
-	legend := httpdto.Legend{Metric: metric, Dataset: dataset, ScaleKind: "NONE"}
-	if unit, ok := metric.CanonicalUnit(); ok {
-		legend.Unit = unit
-	}
+	coverage.WindowStart, coverage.WindowEnd = &start, &end
+	legend := httpdto.Legend{Metric: metric, Unit: unit, Dataset: dataset, ScaleKind: "NONE"}
 	if metric == domain.MetricAQI {
 		reason := "METHOD_NOT_APPROVED"
 		legend.Reason = &reason
@@ -199,17 +243,17 @@ func (s *Service) History(ctx context.Context, dataset domain.Dataset, stationID
 		return httpdto.HistoryResponse{}, err
 	}
 	start := end.Add(-window)
-	return s.historyRange(ctx, dataset, stationID, metric, start, end, runID)
+	return s.historyRange(ctx, dataset, stationID, metric, start, end)
 }
 
 func (s *Service) HistoryRange(ctx context.Context, dataset domain.Dataset, stationID string, metric domain.Metric, start, end time.Time, runID string) (httpdto.HistoryResponse, error) {
 	if err := validateDatasetRun(dataset, runID); err != nil {
 		return httpdto.HistoryResponse{}, err
 	}
-	return s.historyRange(ctx, dataset, stationID, metric, start, end, runID)
+	return s.historyRange(ctx, dataset, stationID, metric, start, end)
 }
 
-func (s *Service) historyRange(ctx context.Context, dataset domain.Dataset, stationID string, metric domain.Metric, start, end time.Time, runID string) (httpdto.HistoryResponse, error) {
+func (s *Service) historyRange(ctx context.Context, dataset domain.Dataset, stationID string, metric domain.Metric, start, end time.Time) (httpdto.HistoryResponse, error) {
 	if err := ctx.Err(); err != nil {
 		return httpdto.HistoryResponse{}, err
 	}
@@ -218,12 +262,12 @@ func (s *Service) historyRange(ctx context.Context, dataset domain.Dataset, stat
 		return httpdto.HistoryResponse{}, ErrStationNotFound
 	}
 	unit, ok := metric.CanonicalUnit()
-	if !ok || metric == domain.MetricAQI {
+	if !ok || metric == domain.MetricAQI || metric == domain.MetricNoise {
 		return httpdto.HistoryResponse{}, ErrInvalidMetric
 	}
 	start = start.UTC()
 	end = end.UTC()
-	if start.IsZero() || end.IsZero() || !start.Before(end) || end.Sub(start) > 7*24*time.Hour {
+	if start.IsZero() || end.IsZero() || !start.Before(end) || end.Sub(start) > ports.MaxHistoryHours*time.Hour {
 		return httpdto.HistoryResponse{}, ErrInvalidWindow
 	}
 	startAligned, err := clock.IsISTHourBoundary(start)
@@ -240,81 +284,143 @@ func (s *Service) historyRange(ctx context.Context, dataset domain.Dataset, stat
 		return httpdto.HistoryResponse{}, ErrInvalidWindow
 	}
 	points := make([]httpdto.ReadingPoint, 0, int(end.Sub(start)/time.Hour))
-	sensorID := station.Sensors[metric]
+	reference, exists := station.References[metric]
+	var keys []domain.DirtyHour
+	if exists && s.hours != nil && !s.t0.IsZero() {
+		keys = appendHourKeys(nil, reference.SensorID, metric, maxTime(start, s.t0), end)
+	}
+	statuses, err := s.readHours(ctx, keys)
+	if err != nil {
+		return httpdto.HistoryResponse{}, err
+	}
+	index := 0
 	for hour := start; hour.Before(end); hour = hour.Add(time.Hour) {
 		pointStart := hour.UTC()
 		pointEnd := hour.Add(time.Hour).UTC()
 		point := httpdto.ReadingPoint{PeriodStart: pointStart, PeriodEnd: pointEnd}
-		if sensorID == "" || s.hours == nil {
+		switch {
+		case !s.t0.IsZero() && hour.Before(s.t0):
+			point.Reason = stringPtr("INSUFFICIENT_HISTORY")
+		case !exists || s.t0.IsZero():
 			point.Reason = stringPtr("METADATA_PENDING")
-			points = append(points, point)
-			continue
-		}
-		bucket, found, dirty, err := s.readHour(ctx, domain.DirtyHour{Dataset: dataset, RunID: runID, SensorID: sensorID, Metric: metric, HourStart: pointStart})
-		if err != nil {
-			return httpdto.HistoryResponse{}, err
-		}
-		if dirty {
-			point.Reason = stringPtr("RECOMPUTATION_PENDING")
-		} else if !found {
-			point.Reason = stringPtr("NO_DATA")
-		} else {
-			point.Reading = hourDTO(bucket, station, metric)
+		default:
+			if s.hours == nil {
+				return httpdto.HistoryResponse{}, ErrHourRead
+			}
+			status := statuses[index]
+			index++
+			if status.Dirty {
+				point.Reason = stringPtr("RECOMPUTATION_PENDING")
+			} else if !status.Found {
+				point.Reason = stringPtr("NO_DATA")
+			} else {
+				point.Reading = hourDTO(status.Bucket, station, metric)
+			}
 		}
 		points = append(points, point)
 	}
 	return httpdto.HistoryResponse{Dataset: dataset, StationID: stationID, Metric: metric, Unit: unit, PeriodStart: start.UTC(), PeriodEnd: end.UTC(), Points: points}, nil
 }
 
-func (s *Service) latestMetric(ctx context.Context, station Station, dataset domain.Dataset, metric domain.Metric, window time.Duration, runID string, now time.Time) (*httpdto.Reading, string) {
+func (s *Service) windowMetric(station Station, metric domain.Metric, start, end, now time.Time, hours []ports.HourRead) (*httpdto.Reading, string) {
 	if metric == domain.MetricAQI {
 		return nil, "METHOD_NOT_APPROVED"
 	}
-	sensorID := station.Sensors[metric]
-	if sensorID == "" || s.hours == nil {
+	reference, exists := station.References[metric]
+	if !exists || s.t0.IsZero() {
 		return nil, "METADATA_PENDING"
 	}
-	end, err := clock.ISTHourStart(now)
-	if err != nil {
-		return nil, "TIME_UNAVAILABLE"
+	if start.Before(s.t0) {
+		return nil, "INSUFFICIENT_HISTORY"
 	}
-	start := end.Add(-window)
-	for hour := end.Add(-time.Hour); !hour.Before(start); hour = hour.Add(-time.Hour) {
-		bucket, found, dirty, err := s.readHour(ctx, domain.DirtyHour{Dataset: dataset, RunID: runID, SensorID: sensorID, Metric: metric, HourStart: hour.UTC()})
-		if err != nil {
-			return nil, "QUERY_FAILED"
-		}
-		if dirty {
+	buckets := make([]domain.HourBucket, 0, len(hours))
+	for _, status := range hours {
+		if status.Dirty {
 			return nil, "RECOMPUTATION_PENDING"
 		}
-		if found {
-			return hourDTO(bucket, station, metric), ""
+		if status.Found {
+			buckets = append(buckets, status.Bucket)
 		}
 	}
-	return nil, "NO_DATA"
-}
-
-func (s *Service) readHour(ctx context.Context, window domain.DirtyHour) (domain.HourBucket, bool, bool, error) {
-	if statusReader, ok := s.hours.(interface {
-		GetHourStatus(context.Context, domain.DirtyHour) (ports.HourRead, error)
-	}); ok {
-		status, err := statusReader.GetHourStatus(ctx, window)
-		return status.Bucket, status.Found, status.Dirty, err
+	if len(hours) == 1 && len(buckets) == 1 && buckets[0].Value == nil && buckets[0].Reason != "" {
+		return nil, buckets[0].Reason
 	}
-	bucket, found, err := s.hours.GetHour(ctx, window)
-	return bucket, found, false, err
+	summary := aggregate.Rollup(metric, buckets, len(hours), reference.MinimumWindowCoverage)
+	if summary.Value == nil {
+		return nil, summary.Reason
+	}
+	reading := derivedDTO(station, metric, domain.DatasetLive, "", start, end, summary.InputFingerprint)
+	reading.Value = summary.Value
+	reading.MeasuredAt = summary.LatestMeasuredAt
+	reading.CoverageFraction = &summary.CoverageFraction
+	reading.SampleCount = &summary.ValidSampleCount
+	reading.MethodVersion = stringPtr(summary.PolicyVersion)
+	reading.StaleAfterSeconds = &reference.StaleAfterSeconds
+	reading.Quality = domain.QualityValid
+	reason := summary.Reason
+	if now.Sub(*summary.LatestMeasuredAt) > time.Duration(reference.StaleAfterSeconds)*time.Second {
+		reading.Quality = domain.QualityStale
+		reason = "STALE"
+	}
+	if reason != "" {
+		reading.Reason = &reason
+	}
+	return reading, reason
 }
 
-func (s *Service) coverage(_ []httpdto.StationMetric, now time.Time) httpdto.Coverage {
-	// The seed registry explicitly says provider metadata, activity, licence,
-	// mapping and T0 are pending. Returning null counters prevents a known seed
-	// list from being misread as an observed zero-coverage network.
-	return httpdto.Coverage{SeedStationCount: len(s.stations), ScopeLabel: "Hyderabad-region CPCB-listed station seeds", AsOf: &now}
+func appendHourKeys(keys []domain.DirtyHour, sensorID string, metric domain.Metric, start, end time.Time) []domain.DirtyHour {
+	for hour := start; hour.Before(end); hour = hour.Add(time.Hour) {
+		keys = append(keys, domain.DirtyHour{Dataset: domain.DatasetLive, SensorID: sensorID, Metric: metric, HourStart: hour})
+	}
+	return keys
+}
+
+func (s *Service) readHours(ctx context.Context, keys []domain.DirtyHour) ([]ports.HourRead, error) {
+	if len(keys) == 0 {
+		return nil, ctx.Err()
+	}
+	statuses, err := s.hours.ReadHours(ctx, keys)
+	if err != nil {
+		return nil, err
+	}
+	if len(statuses) != len(keys) {
+		return nil, ErrHourRead
+	}
+	return statuses, nil
+}
+
+func (s *Service) coverage(metrics []httpdto.StationMetric, now time.Time) httpdto.Coverage {
+	coverage := httpdto.Coverage{SeedStationCount: s.seedCount, ScopeLabel: "Hyderabad-region CPCB-listed station seeds", AsOf: &now}
+	if s.t0.IsZero() {
+		return coverage
+	}
+	coverage.T0 = &s.t0
+	verified, enabled, eligible := 0, 0, 0
+	for i, station := range s.stations {
+		if station.Verified {
+			verified++
+		}
+		if station.Enabled {
+			enabled++
+		}
+		if reading := metrics[i].Reading; reading != nil && reading.Quality == domain.QualityValid {
+			eligible++
+		}
+	}
+	coverage.VerifiedStationCount = &verified
+	coverage.EnabledStationCount = &enabled
+	if eligible > 0 {
+		coverage.ValidSelectedMetricCount = &eligible
+	}
+	if s.boundaryVersion != "" {
+		coverage.BoundaryVersion = &s.boundaryVersion
+	}
+	return coverage
 }
 
 func (s *Service) stationDTO(station Station, dataset domain.Dataset) httpdto.Station {
-	capabilities := make([]domain.Metric, 0, len(station.Sensors))
-	for metric := range station.Sensors {
+	capabilities := make([]domain.Metric, 0, len(station.References))
+	for metric := range station.References {
 		capabilities = append(capabilities, metric)
 	}
 	sort.Slice(capabilities, func(i, j int) bool { return capabilities[i] < capabilities[j] })
@@ -333,13 +439,29 @@ func (s *Service) stationDTO(station Station, dataset domain.Dataset) httpdto.St
 
 func hourDTO(bucket domain.HourBucket, station Station, metric domain.Metric) *httpdto.Reading {
 	window := bucket.Window
+	reading := derivedDTO(station, metric, window.Dataset, window.RunID, window.HourStart, window.HourEnd(), bucket.InputFingerprint)
+	reading.Value = cloneFloat(bucket.Value)
+	reading.MeasuredAt = cloneTime(bucket.LatestMeasuredAt)
+	reading.Quality = bucket.Quality
+	reading.CoverageFraction = &bucket.CoverageFraction
+	reading.SampleCount = &bucket.ValidSampleCount
+	if bucket.Reason != "" {
+		reading.Reason = stringPtr(bucket.Reason)
+	}
+	if bucket.PolicyVersion != "" {
+		reading.MethodVersion = stringPtr(bucket.PolicyVersion)
+	}
+	return reading
+}
+
+func derivedDTO(station Station, metric domain.Metric, dataset domain.Dataset, runID string, start, end time.Time, fingerprint string) *httpdto.Reading {
 	idInput := struct {
 		Dataset          domain.Dataset
 		RunID, StationID string
 		Metric           domain.Metric
 		Start, End       time.Time
 		Fingerprint      string
-	}{window.Dataset, window.RunID, station.ID, metric, window.HourStart.UTC(), window.HourEnd().UTC(), bucket.InputFingerprint}
+	}{dataset, runID, station.ID, metric, start.UTC(), end.UTC(), fingerprint}
 	encoded, _ := json.Marshal(idInput)
 	hash := sha256.Sum256(encoded)
 	id := "derived:" + hex.EncodeToString(hash[:])
@@ -347,17 +469,18 @@ func hourDTO(bucket domain.HourBucket, station Station, metric domain.Metric) *h
 	if station.WardID != "" {
 		wardID = &station.WardID
 	}
-	start, end := window.HourStart.UTC(), window.HourEnd().UTC()
-	reading := &httpdto.Reading{ID: id, StationID: station.ID, WardID: wardID, Metric: metric, Value: cloneFloat(bucket.Value), Unit: bucket.Unit, Dataset: window.Dataset, SourceKind: domain.SourceDerived, Provider: "UrbanPulse", Quality: bucket.Quality, MeasuredAt: cloneTime(bucket.LatestMeasuredAt), PeriodStart: &start, PeriodEnd: &end, WindowMinutes: intPtr(60), CoverageFraction: &bucket.CoverageFraction}
-	if window.RunID != "" {
-		runID := window.RunID
+	start, end = start.UTC(), end.UTC()
+	unit, _ := metric.CanonicalUnit()
+	reading := &httpdto.Reading{
+		ID: id, StationID: station.ID, WardID: wardID, Metric: metric, Unit: unit, Dataset: dataset,
+		SourceKind: domain.SourceDerived, Provider: "UrbanPulse", PeriodStart: &start, PeriodEnd: &end,
+		WindowMinutes: intPtr(int(end.Sub(start) / time.Minute)),
+	}
+	if runID != "" {
 		reading.RunID = &runID
 	}
-	if bucket.Reason != "" {
-		reading.Reason = stringPtr(bucket.Reason)
-	}
-	if !bucket.ComputedAt.IsZero() {
-		reading.MethodVersion = stringPtr(bucket.PolicyVersion)
+	if station.BoundaryVersion != "" {
+		reading.BoundaryVersion = &station.BoundaryVersion
 	}
 	return reading
 }
@@ -380,17 +503,16 @@ func validateDatasetRun(dataset domain.Dataset, runID string) error {
 	if dataset == domain.DatasetDemo && runID == "" {
 		return ErrRunRequired
 	}
+	if dataset == domain.DatasetDemo {
+		return ErrDemoUnavailable
+	}
 	return nil
 }
-func cloneSensors(input map[domain.Metric]string) map[domain.Metric]string {
-	if input == nil {
-		return nil
+func maxTime(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return b
 	}
-	result := make(map[domain.Metric]string, len(input))
-	for k, v := range input {
-		result[k] = v
-	}
-	return result
+	return a
 }
 func cloneFloat(input *float64) *float64 {
 	if input == nil {

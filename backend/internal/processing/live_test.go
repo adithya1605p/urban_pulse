@@ -1,18 +1,27 @@
 package processing
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/adapter/memory"
+	"github.com/adithya1605p/urban_pulse/internal/aggregate"
 	"github.com/adithya1605p/urban_pulse/internal/catalog"
+	"github.com/adithya1605p/urban_pulse/internal/contracts/httpdto"
 	wire "github.com/adithya1605p/urban_pulse/internal/contracts/ingestion"
 	"github.com/adithya1605p/urban_pulse/internal/domain"
+	"github.com/adithya1605p/urban_pulse/internal/health"
 	"github.com/adithya1605p/urban_pulse/internal/ingestion"
+	"github.com/adithya1605p/urban_pulse/internal/query"
+	httptransport "github.com/adithya1605p/urban_pulse/internal/transport/http"
 )
 
 func TestLivePipeline(t *testing.T) {
@@ -151,22 +160,29 @@ func TestLivePipeline(t *testing.T) {
 		LicenceApproved:     true,
 	}
 
-	snapshot, err := catalog.NewSnapshot(
-		"test-catalog",
-		[]catalog.Station{station},
-		[]catalog.Sensor{sensor},
-	)
-
+	input, err := json.Marshal(map[string]any{
+		"catalogVersion": "test-catalog",
+		"t0":             "2026-12-22T03:30:00Z",
+		"stations": []catalog.ProjectStation{{
+			Station: station,
+			References: map[domain.Metric]catalog.Reference{
+				domain.MetricPM25: {SensorID: sensor.ID, StaleAfterSeconds: 3600, MinimumWindowCoverage: 0.5},
+			},
+		}},
+		"sensors": []catalog.Sensor{sensor},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	project, err := catalog.LoadProject(bytes.NewReader(input))
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	policy := ingestion.BatchPolicy{
 		ExpectedDataset: domain.DatasetLive,
-		T0: time.Date(
-			2026, 12, 22, 3, 30, 0, 0, time.UTC,
-		),
-		CatalogVersion: "test-catalog",
+		T0:              project.T0,
+		CatalogVersion:  "test-catalog",
 		Cutoff: time.Date(
 			2026, 12, 22, 4, 0, 0, 0, time.UTC,
 		),
@@ -178,7 +194,7 @@ func TestLivePipeline(t *testing.T) {
 	liveBatch, err := ingestion.NewLiveBatch(
 		batch,
 		policy,
-		snapshot,
+		project.Snapshot,
 		ingestion.ArchiveRef{
 			Bucket:    "fictional-test-bucket",
 			ObjectKey: "raw/live/integration-test.json.gz",
@@ -236,6 +252,83 @@ func TestLivePipeline(t *testing.T) {
 
 	if err != nil || len(dirty) != 1 {
 		t.Fatal("expected one dirty hourly window")
+	}
+
+	now := time.Date(2026, 12, 22, 4, 40, 0, 0, time.UTC)
+	public, err := query.NewCatalogService(project, store, func() time.Time { return now })
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := httptransport.NewRouter(slog.New(slog.DiscardHandler), health.NewService(nil), public)
+	overview := func(window string) httpdto.OverviewResponse {
+		t.Helper()
+		request := httptest.NewRequest(http.MethodGet,
+			"/api/v1/public/overview?metric=pm25&stationId=OAQ:999999&window="+window, nil)
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, request)
+		var body httpdto.OverviewResponse
+		if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &body) != nil {
+			t.Fatalf("overview failed: %d %s", response.Code, response.Body.String())
+		}
+		return body
+	}
+	point := func(body httpdto.OverviewResponse) httpdto.StationMetric {
+		t.Helper()
+		for _, metric := range body.StationMetrics {
+			if metric.StationID == station.ID {
+				return metric
+			}
+		}
+		t.Fatal("fixture station missing")
+		return httpdto.StationMetric{}
+	}
+	if pending := point(overview("1h")); pending.Reading != nil ||
+		pending.Reason == nil || *pending.Reason != "RECOMPUTATION_PENDING" {
+		t.Fatalf("expected pending hour: %+v", pending)
+	}
+
+	// The fictionally approved test interval makes half an hour eligible.
+	_, err = RecomputeDirtyHours(ctx, store, func(context.Context, domain.DirtyHour) (aggregate.HourlyPolicy, error) {
+		return aggregate.HourlyPolicy{
+			Version: "fixture-hours-v1", T0: project.T0, MinimumCoverage: 0.5,
+			NativeIntervalVerified: true, AllowedIntervals: []time.Duration{30 * time.Minute},
+		}, nil
+	}, now, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := overview("1h")
+	derived := point(body).Reading
+	if derived == nil || derived.Value == nil || *derived.Value != 25.5 ||
+		derived.Quality != domain.QualityValid || derived.SourceKind != domain.SourceDerived ||
+		derived.CoverageFraction == nil || *derived.CoverageFraction != 0.5 ||
+		derived.PeriodStart == nil || !derived.PeriodStart.Equal(project.T0) ||
+		derived.MeasuredAt == nil || !derived.MeasuredAt.Equal(policy.Cutoff) ||
+		body.Coverage.T0 == nil || !body.Coverage.T0.Equal(project.T0) || len(body.Readings) != 1 {
+		t.Fatalf("unexpected public derived reading: %+v", derived)
+	}
+	if longer := point(overview("6h")); longer.Reading != nil ||
+		longer.Reason == nil || *longer.Reason != "INSUFFICIENT_HISTORY" {
+		t.Fatalf("expected pre-T0 window to be unavailable: %+v", longer)
+	}
+	now = now.Add(30 * time.Minute)
+	stale := point(overview("1h")).Reading
+	if stale == nil || stale.Quality != domain.QualityStale {
+		t.Fatalf("expected freshness to use source time: %+v", stale)
+	}
+
+	correction := stored.Reading
+	correction.Revision, correction.IngestedAt = 0, time.Time{}
+	correction.CollectedAt, correction.ProcessedAt = now, now
+	revisedValue := 35.5
+	correction.Value = &revisedValue
+	correction.PayloadHash = strings.Repeat("a", 64)
+	if _, err := store.Upsert(ctx, correction, now); err != nil {
+		t.Fatal(err)
+	}
+	if pending := point(overview("1h")); pending.Reading != nil ||
+		pending.Reason == nil || *pending.Reason != "RECOMPUTATION_PENDING" {
+		t.Fatalf("corrected hour exposed superseded data: %+v", pending)
 	}
 
 	t.Logf(

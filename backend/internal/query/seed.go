@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/adithya1605p/urban_pulse/internal/catalog"
 	"github.com/adithya1605p/urban_pulse/internal/ports"
 )
 
@@ -49,16 +50,59 @@ func SeedStations() ([]Station, error) {
 			Latitude: &latitude, Longitude: &longitude,
 			CoordinateSource: "CPCB_REFERENCE_PENDING_VERIFICATION",
 			MappingStatus:    seed.MappingStatus, InventoryStatus: seed.Status,
-			Enabled: seed.Enabled, Verified: false, Sensors: nil,
+			Enabled: seed.Enabled,
 		})
 	}
 	return result, nil
 }
 
-func NewSeedService(hours ports.HourlyRepository, now func() time.Time) (*Service, error) {
+func NewSeedService(hours ports.HourReader, now func() time.Time) (*Service, error) {
 	stations, err := SeedStations()
 	if err != nil {
 		return nil, err
 	}
 	return NewService(stations, hours, now)
+}
+
+func NewCatalogService(project *catalog.Project, hours ports.HourReader, now func() time.Time) (*Service, error) {
+	if project == nil || project.Snapshot == nil || project.T0.IsZero() || hours == nil {
+		return nil, errors.New("catalog query requires a validated project and hour reader")
+	}
+	seeds, err := SeedStations()
+	if err != nil {
+		return nil, err
+	}
+	stations := make(map[string]Station, len(seeds))
+	for _, seed := range seeds {
+		stations[seed.ID] = seed
+	}
+	for _, entry := range project.Stations {
+		station := stations[entry.ID]
+		station.ID, station.Name, station.Provider = entry.ID, entry.Name, entry.Provider
+		station.Verified = entry.InventoryVerified && entry.LicenceApproved
+		station.Enabled = entry.Enabled
+		station.InventoryStatus = "PENDING_METADATA"
+		if station.Verified {
+			station.InventoryStatus = "VERIFIED"
+		}
+		if entry.Latitude != nil {
+			station.Latitude, station.Longitude = entry.Latitude, entry.Longitude
+			station.CoordinateSource = entry.CoordinateSource
+		}
+		station.MappingStatus, station.WardID = string(entry.MappingStatus), entry.WardID
+		station.BoundaryVersion = entry.BoundaryVersion
+		station.References = entry.References
+		stations[station.ID] = station
+	}
+	all := make([]Station, 0, len(stations))
+	for _, station := range stations {
+		all = append(all, station)
+	}
+	service, err := NewService(all, hours, now)
+	if err != nil {
+		return nil, err
+	}
+	service.t0, service.boundaryVersion = project.T0, project.BoundaryVersion
+	service.seedCount = len(seeds)
+	return service, nil
 }

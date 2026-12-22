@@ -7,9 +7,11 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/adapter/memory"
+	"github.com/adithya1605p/urban_pulse/internal/catalog"
 	"github.com/adithya1605p/urban_pulse/internal/config"
 	"github.com/adithya1605p/urban_pulse/internal/health"
 	"github.com/adithya1605p/urban_pulse/internal/query"
@@ -23,11 +25,7 @@ func RunAPI(
 ) error {
 
 	healthService := health.NewService(nil)
-	readingStore, err := memory.NewReadingStore(48)
-	if err != nil {
-		return fmt.Errorf("initialize local reading store: %w", err)
-	}
-	publicService, err := query.NewSeedService(readingStore, time.Now)
+	publicService, err := publicQueryService(cfg)
 	if err != nil {
 		return fmt.Errorf("initialize public catalog: %w", err)
 	}
@@ -107,4 +105,28 @@ func RunAPI(
 	logger.Info("HTTP server stopped")
 
 	return nil
+}
+
+func publicQueryService(cfg config.Config) (*query.Service, error) {
+	if cfg.AppEnv != "local" {
+		// Keep cloud preview probes available while durable dependencies are pending.
+		return nil, nil
+	}
+	if cfg.LocalCatalogPath == "" {
+		return query.NewSeedService(nil, time.Now)
+	}
+	file, err := os.Open(cfg.LocalCatalogPath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	project, err := catalog.LoadProject(file)
+	if err != nil {
+		return nil, err
+	}
+	store, err := memory.NewReadingStore(48)
+	if err != nil {
+		return nil, err
+	}
+	return query.NewCatalogService(project, store, time.Now)
 }

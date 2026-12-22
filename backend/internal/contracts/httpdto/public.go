@@ -31,6 +31,7 @@ type Reading struct {
 	MethodVersion     *string           `json:"methodVersion,omitempty"`
 	BoundaryVersion   *string           `json:"boundaryVersion,omitempty"`
 	CoverageFraction  *float64          `json:"coverageFraction,omitempty"`
+	SampleCount       *int              `json:"sampleCount,omitempty"`
 }
 
 type Station struct {

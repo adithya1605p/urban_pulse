@@ -15,6 +15,7 @@ func clearEnv(t *testing.T) {
 		"HTTP_ADDR",
 		"APP_ORIGIN",
 		"LOG_LEVEL",
+		"LOCAL_CATALOG_PATH",
 	}
 
 	for _, key := range keys {
@@ -137,6 +138,14 @@ func TestLoadInvalidConfig(t *testing.T) {
 				"APP_ORIGIN": "http://urbanpulse.example",
 			},
 			wantErr: "dev environment requires an HTTPS APP_ORIGIN",
+		},
+		{
+			name: "dev rejects local catalog override",
+			env: map[string]string{
+				"APP_ENV":            "dev",
+				"LOCAL_CATALOG_PATH": "fixture.json",
+			},
+			wantErr: "LOCAL_CATALOG_PATH",
 		},
 		{
 			name: "dev missing HTTP address",

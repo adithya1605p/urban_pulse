@@ -27,31 +27,31 @@ const (
 )
 
 type Station struct {
-	ID                string
-	SourceLocationID  int64
-	Name              string
-	Provider          string
-	Enabled           bool
-	InventoryVerified bool
-	LicenceApproved   bool
+	ID                string `json:"id"`
+	SourceLocationID  int64  `json:"sourceLocationId"`
+	Name              string `json:"name"`
+	Provider          string `json:"provider"`
+	Enabled           bool   `json:"enabled"`
+	InventoryVerified bool   `json:"inventoryVerified"`
+	LicenceApproved   bool   `json:"licenceApproved"`
 
-	MappingStatus   MappingStatus
-	WardID          string
-	BoundaryVersion string
+	MappingStatus   MappingStatus `json:"mappingStatus"`
+	WardID          string        `json:"wardId"`
+	BoundaryVersion string        `json:"boundaryVersion"`
 }
 
 type Sensor struct {
-	ID                  string
-	StationID           string
-	SourceSensorID      int64
-	SourceParameterID   int64
-	SourceParameterName string
-	Metric              domain.Metric
-	RawUnit             string
+	ID                  string        `json:"id"`
+	StationID           string        `json:"stationId"`
+	SourceSensorID      int64         `json:"sourceSensorId"`
+	SourceParameterID   int64         `json:"sourceParameterId"`
+	SourceParameterName string        `json:"sourceParameterName"`
+	Metric              domain.Metric `json:"metric"`
+	RawUnit             string        `json:"rawUnit"`
 
-	Enabled          bool
-	MetadataVerified bool
-	LicenceApproved  bool
+	Enabled          bool `json:"enabled"`
+	MetadataVerified bool `json:"metadataVerified"`
+	LicenceApproved  bool `json:"licenceApproved"`
 }
 
 type Snapshot struct {

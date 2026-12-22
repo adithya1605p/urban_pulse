@@ -216,6 +216,8 @@ func writeQueryError(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, r, http.StatusBadRequest, "INVALID_QUERY", "Invalid query")
 	case errors.Is(err, query.ErrInvalidTimestamp):
 		writeError(w, r, http.StatusBadRequest, "INVALID_QUERY", "Invalid UTC timestamp")
+	case errors.Is(err, query.ErrDemoUnavailable):
+		writeError(w, r, http.StatusServiceUnavailable, "PUBLIC_DATA_UNAVAILABLE", "Public DEMO runs are unavailable")
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		writeError(w, r, http.StatusServiceUnavailable, "REQUEST_CANCELED", "Request could not be completed")
 	default:
