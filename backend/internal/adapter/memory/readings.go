@@ -2,10 +2,7 @@ package memory
 
 import (
 	"context"
-	"encoding/hex"
-	"math"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
@@ -52,143 +49,48 @@ func (s *ReadingStore) Upsert(
 	reading domain.NormalizedReading,
 	committedAt time.Time,
 ) (ports.UpsertResult, error) {
-
 	if err := ctx.Err(); err != nil {
 		return ports.UpsertResult{}, err
 	}
-
-	if err := validateReading(reading, committedAt); err != nil {
+	if err := ports.ValidateCanonicalReading(reading, committedAt); err != nil {
 		return ports.UpsertResult{}, err
 	}
-
-	windows, err := domain.DirtyHours(
-		reading.Identity,
-		s.maxDirtyWindows,
-	)
-
+	windows, err := domain.DirtyHours(reading.Identity, s.maxDirtyWindows)
 	if err != nil {
 		return ports.UpsertResult{}, err
 	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-
 	if err := ctx.Err(); err != nil {
 		return ports.UpsertResult{}, err
 	}
-
-	committedAt = committedAt.UTC()
-
-	record, exists := s.readings[reading.ID]
-
-	if !exists {
-
-		if s.sequence == ^uint64(0) {
-			return ports.UpsertResult{}, ports.ErrSequenceLimit
-		}
-
-		stored := cloneReading(reading)
-
-		stored.IngestedAt = committedAt
-		stored.Revision = 1
-
-		s.readings[reading.ID] = &readingRecord{
-			current: ports.StoredReading{
-				Reading:         stored,
-				LatestReceiptAt: reading.CollectedAt,
-			},
-			history: []domain.NormalizedReading{
-				cloneReading(stored),
-			},
-		}
-
-		s.markDirty(windows)
-
-		return ports.UpsertResult{
-			Status:     ports.UpsertInserted,
-			ReadingID:  reading.ID,
-			Revision:   1,
-			DirtyCount: len(windows),
-		}, nil
+	record := s.readings[reading.ID]
+	var current *ports.StoredReading
+	if record != nil {
+		current = &record.current
 	}
-
-	current := record.current.Reading
-
-	result := ports.UpsertResult{
-		ReadingID: reading.ID,
-		Revision:  current.Revision,
+	next, result, err := ports.ReadingUpdate(current, reading, committedAt)
+	if err != nil || next == nil {
+		return result, err
 	}
-
-	if reading.PayloadHash == current.PayloadHash {
-
-		if reading.CollectedAt.After(
-			record.current.LatestReceiptAt,
-		) {
-
-			record.current.LatestReceiptAt =
-				reading.CollectedAt
-		}
-
-		result.Status = ports.UpsertDuplicate
-
+	if result.Status == ports.UpsertDuplicate {
+		record.current.LatestReceiptAt = next.LatestReceiptAt
 		return result, nil
 	}
-
-	if reading.CollectedAt.Before(
-		record.current.LatestReceiptAt,
-	) {
-
-		result.Status = ports.UpsertStaleConflict
-
-		return result, nil
-	}
-
-	if reading.CollectedAt.Equal(
-		record.current.LatestReceiptAt,
-	) {
-
-		result.Status = ports.UpsertSameReceiptConflict
-
-		return result, nil
-	}
-
-	if committedAt.Before(current.IngestedAt) ||
-		(current.RevisedAt != nil &&
-			committedAt.Before(*current.RevisedAt)) {
-
-		return ports.UpsertResult{}, ports.ErrInvalidReading
-	}
-
-	if s.sequence == ^uint64(0) ||
-		current.Revision == math.MaxInt64 {
-
+	if s.sequence == ^uint64(0) {
 		return ports.UpsertResult{}, ports.ErrSequenceLimit
 	}
-
-	revised := cloneReading(reading)
-
-	revised.IngestedAt = current.IngestedAt
-	revised.Revision = current.Revision + 1
-	revised.RevisedAt = &committedAt
-
-	record.current = ports.StoredReading{
-		Reading:         revised,
-		LatestReceiptAt: reading.CollectedAt,
+	if record == nil {
+		record = &readingRecord{}
+		s.readings[reading.ID] = record
 	}
-
-	record.history = append(
-		record.history,
-		cloneReading(revised),
-	)
-
+	next.Reading = cloneReading(next.Reading)
+	record.current = *next
+	record.history = append(record.history, cloneReading(next.Reading))
 	s.markDirty(windows)
-
-	return ports.UpsertResult{
-		Status:     ports.UpsertRevision,
-		ReadingID:  revised.ID,
-		Revision:   revised.Revision,
-		DirtyCount: len(windows),
-	}, nil
+	result.DirtyCount = len(windows)
+	return result, nil
 }
 
 func (s *ReadingStore) markDirty(
@@ -350,72 +252,6 @@ func (s *ReadingStore) CompleteDirty(
 	delete(s.dirty, work.Window)
 
 	return true, nil
-}
-
-func validateReading(
-	reading domain.NormalizedReading,
-	committedAt time.Time,
-) error {
-
-	expectedID, err := reading.Identity.ID()
-
-	if err != nil || expectedID != reading.ID {
-		return ports.ErrInvalidReading
-	}
-
-	if len(reading.PayloadHash) != 64 ||
-		strings.ToLower(reading.PayloadHash) != reading.PayloadHash {
-
-		return ports.ErrInvalidReading
-	}
-
-	if _, err := hex.DecodeString(reading.PayloadHash); err != nil {
-		return ports.ErrInvalidReading
-	}
-
-	expectedUnit, exists :=
-		reading.Identity.Metric.CanonicalUnit()
-
-	if !exists ||
-		reading.Unit != expectedUnit ||
-		reading.Value == nil ||
-		math.IsNaN(*reading.Value) ||
-		math.IsInf(*reading.Value, 0) ||
-		reading.Quality != domain.QualityValid {
-
-		return ports.ErrInvalidReading
-	}
-
-	if reading.Identity.Dataset == domain.DatasetLive &&
-		reading.SourceKind != domain.SourceObserved {
-
-		return ports.ErrInvalidReading
-	}
-
-	if reading.Identity.Dataset == domain.DatasetDemo &&
-		reading.SourceKind != domain.SourceSimulated {
-
-		return ports.ErrInvalidReading
-	}
-
-	if !reading.MeasuredAt.Equal(reading.Identity.PeriodEnd) ||
-		reading.CollectedAt.IsZero() ||
-		reading.ProcessedAt.IsZero() ||
-		committedAt.IsZero() ||
-		reading.ProcessedAt.Before(reading.CollectedAt) ||
-		committedAt.Before(reading.ProcessedAt) {
-
-		return ports.ErrInvalidReading
-	}
-
-	if reading.Revision != 0 ||
-		!reading.IngestedAt.IsZero() ||
-		reading.RevisedAt != nil {
-
-		return ports.ErrInvalidReading
-	}
-
-	return nil
 }
 
 func cloneReading(
