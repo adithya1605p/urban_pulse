@@ -1,0 +1,218 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { BrandMark } from '../components/PublicHeader';
+import {
+  formatReading, formatTime, getHistory, getOverview, METRICS, reasonLabel,
+  type PublicMetric, type PublicWindow, type Station,
+} from '../api/public';
+import { usePublicQuery } from '../api/usePublicQuery';
+
+const panel = 'rounded-2xl border border-light-border bg-light-surface p-5 dark:border-dark-border dark:bg-dark-surface';
+const muted = 'text-light-on-surface-muted dark:text-dark-on-surface-muted';
+const control = 'rounded-lg border border-light-border bg-light-surface px-3 py-2 dark:border-dark-border dark:bg-dark-muted';
+const windows: PublicWindow[] = ['1h', '6h', '24h', '7d'];
+const routes = { overview: 'Overview', map: 'Map', compare: 'Compare', display: 'TV Display', methodology: 'Methodology' };
+type Route = keyof typeof routes;
+
+function currentRoute(): Route | null {
+  const hash = window.location.hash.slice(1);
+  return !hash ? 'overview' : Object.hasOwn(routes, hash) ? hash as Route : null;
+}
+
+function StationPlot({ stations, selected, onSelect }: {
+  stations: Station[]; selected: string; onSelect: (id: string) => void;
+}) {
+  const points = stations.flatMap(station => station.latitude === null || station.longitude === null
+    ? [] : [{ station, lat: station.latitude, lng: station.longitude }]);
+  const latitudes = points.map(point => point.lat);
+  const longitudes = points.map(point => point.lng);
+  const south = Math.min(...latitudes);
+  const north = Math.max(...latitudes);
+  const west = Math.min(...longitudes);
+  const east = Math.max(...longitudes);
+  const position = (value: number, min: number, max: number) => min === max ? 50 : 8 + (value - min) / (max - min) * 84;
+
+  return (
+    <section className={panel} aria-labelledby="station-map">
+      <h2 id="station-map" className="text-lg font-semibold">Station locations</h2>
+      <p className={muted}>Station coordinates, including reference locations awaiting verification.</p>
+      {points.length === 0 ? <p className="mt-3">No station coordinates are available.</p> : (
+        <div className="relative mt-4 h-64 rounded-xl border border-light-border bg-light-muted dark:border-dark-border dark:bg-dark-muted sm:h-85">
+          <span className={`absolute left-3 top-2 ${muted}`}>North ↑</span>
+          {points.map(({ station, lat, lng }) => (
+            <button type="button" key={station.id} title={station.name} aria-label={station.name}
+              aria-pressed={station.id === selected} onClick={() => onSelect(station.id)}
+              style={{ top: `${position(north - lat, 0, north - south)}%`, left: `${position(lng, west, east)}%` }}
+              className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-light-on-surface bg-light-surface shadow-sm aria-pressed:z-10 aria-pressed:bg-light-primary dark:border-dark-on-surface dark:bg-dark-surface dark:aria-pressed:bg-dark-primary" />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function PublicObservatory() {
+  const [route, setRoute] = useState(currentRoute);
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem('urbanpulse_theme') === 'dark'; } catch { return false; }
+  });
+  const [metric, setMetric] = useState<PublicMetric>('pm25');
+  const [windowSize, setWindowSize] = useState<PublicWindow>('1h');
+  const [selected, setSelected] = useState('');
+  const [compare, setCompare] = useState<string[]>([]);
+
+  useEffect(() => {
+    const readRoute = () => setRoute(currentRoute());
+    window.addEventListener('hashchange', readRoute);
+    return () => window.removeEventListener('hashchange', readRoute);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    try { localStorage.setItem('urbanpulse_theme', dark ? 'dark' : 'light'); } catch { /* Theme still applies for this page. */ }
+  }, [dark]);
+
+  const overviewRequest = useCallback((signal: AbortSignal) => getOverview(metric, windowSize, signal), [metric, windowSize]);
+  const overview = usePublicQuery(overviewRequest, route === 'display' ? 60_000 : 30_000);
+  const data = overview.data;
+  const stations = data?.stations ?? [];
+  const station = stations.find(station => station.id === selected);
+  const selection = overview.data?.stationMetrics.find(item => item.stationId === selected);
+  const { windowStart, windowEnd } = overview.data?.coverage ?? {};
+  const historyRequest = useCallback((signal: AbortSignal) => {
+    if (!station || metric === 'aqi' || !windowStart || !windowEnd) return Promise.resolve([]);
+    return getHistory(station.id, metric, windowStart, windowEnd, signal);
+  }, [station?.id, metric, windowStart, windowEnd]);
+  const showHistory = Boolean(station && metric !== 'aqi' && windowStart && windowEnd && route !== 'display' && route !== 'compare');
+  const history = usePublicQuery(showHistory ? historyRequest : null);
+  const tableStations = route === 'compare' ? stations.filter(item => compare.includes(item.id)) : stations;
+
+  return (
+    <>
+      <header className="border-b border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-surface">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+          <a href="#overview" className="flex items-center gap-2.5 font-headline text-lg font-bold"><BrandMark /> UrbanPulse</a>
+          <nav aria-label="Primary navigation" className="order-last flex w-full flex-wrap gap-1 sm:order-none sm:w-auto">
+            {(Object.entries(routes) as [Route, string][]).map(([key, label]) => (
+              <a key={key} href={`#${key}`} aria-current={route === key ? 'page' : undefined}
+                className="rounded-lg px-3 py-2 font-medium aria-[current=page]:bg-light-primary-tint aria-[current=page]:text-light-primary dark:aria-[current=page]:bg-dark-primary-tint dark:aria-[current=page]:text-dark-on-primary-tint">
+                {label}
+              </a>
+            ))}
+          </nav>
+          <button type="button" className={control} onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
+            {dark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
+      </header>
+      <main className={`mx-auto grid max-w-7xl gap-5 px-4 py-6 md:px-6 ${route === 'display' ? 'text-xl' : ''}`}>
+        <h1 className="font-headline text-2xl font-bold md:text-3xl">{route === 'methodology' ? 'Methodology' :
+          route === 'compare' ? 'Compare station readings' : 'Hyderabad Environmental Monitor'}</h1>
+        {route === null ? (
+          <section className={panel}>
+            <h2 className="font-semibold">This page is unavailable</h2>
+            <a href="#overview" className="mt-2 inline-flex items-center gap-1 underline"><ArrowLeft size={16} /> Overview</a>
+          </section>
+        ) : route === 'methodology' ? (
+          <section className={`${panel} grid gap-3`}>
+            <h2 className="text-lg font-semibold">How to read the data</h2>
+            <p>Station values summarize original OpenAQ observations over completed hours in India Standard Time.</p>
+            <p>Reference stations may lack verified metadata, sensor coverage, or a ward assignment. Compare readings over the same metric and window.</p>
+            <p>Missing values, stale readings and partial coverage are marked in the station table.</p>
+          </section>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-3">
+              <div className="grid gap-1">
+                <label htmlFor="public-metric">Metric</label>
+                <select id="public-metric" className={control} value={metric} onChange={event => setMetric(event.target.value as PublicMetric)}>
+                  {Object.entries(METRICS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </div>
+              <div className="grid gap-1">
+                <label htmlFor="public-window">Completed window</label>
+                <select id="public-window" className={control} value={windowSize} onChange={event => setWindowSize(event.target.value as PublicWindow)}>
+                  {windows.map(value => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </div>
+              <div className="grid gap-1">
+                <label htmlFor="public-station">Station</label>
+                <select id="public-station" className={control} value={station?.id ?? ''} onChange={event => setSelected(event.target.value)}>
+                  <option value="">Choose a station</option>
+                  {stations.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </div>
+            </div>
+            {overview.error ? (
+              <section role="alert" className={panel}><p>{overview.error}</p>
+                <button className={`${control} mt-3`} onClick={overview.retry}>Retry</button>
+              </section>
+            ) : !data ? <p role="status">Loading station data…</p> : (
+              <>
+                <section className={panel} aria-label="Collection coverage">
+                  <p><strong>{data.coverage.seedStationCount}</strong> reference stations · <strong>{data.coverage.enabledStationCount ?? 'Unknown'}</strong> enabled</p>
+                  <p className={muted}>{data.coverage.t0 ? `LIVE collection started ${formatTime(data.coverage.t0)}` : 'LIVE start time is pending'}</p>
+                  {windowStart && windowEnd && <p className={muted}>{formatTime(windowStart)} to {formatTime(windowEnd)}</p>}
+                </section>
+                {(route === 'overview' || route === 'map') && <StationPlot stations={stations} selected={selected} onSelect={setSelected} />}
+                {station && (
+                  <section className={panel} aria-labelledby="selected-station">
+                    <h2 id="selected-station" className="text-xl font-semibold">{station.name}</h2>
+                    <p className={muted}>{station.id} · {station.wardId ? `Ward ${station.wardId}` : 'Ward assignment unavailable'}</p>
+                    <p className="mt-3 text-2xl font-semibold">{formatReading(selection?.reading)}</p>
+                    <p>{reasonLabel(selection?.reason || selection?.reading?.reason)}</p>
+                    {selection?.reading?.measuredAt && <p className={muted}>Last contribution {formatTime(selection.reading.measuredAt)}</p>}
+                    {selection?.reading?.coverageFraction != null && <p className={muted}>{Math.round(selection.reading.coverageFraction * 100)}% covered</p>}
+                  </section>
+                )}
+                {showHistory && (
+                  <section className={panel} aria-labelledby="station-history">
+                    <h2 id="station-history" className="text-lg font-semibold">Hourly history</h2>
+                    {history.error ? <div role="alert"><p>{history.error}</p><button className={control} onClick={history.retry}>Retry</button></div>
+                      : !history.data ? <p role="status">Loading hourly history…</p>
+                        : <div className="mt-3 max-h-80 overflow-auto"><table className="w-full text-left">
+                          <thead><tr><th scope="col">Hour ending</th><th scope="col">{METRICS[metric]}</th><th scope="col">Status</th></tr></thead>
+                          <tbody>{history.data.map(point => <tr className="border-t border-light-border dark:border-dark-border" key={point.periodEnd}>
+                            <td className="py-2 pr-2">{formatTime(point.periodEnd)}</td>
+                            <td className="pr-2">{formatReading(point.reading)}</td>
+                            <td>{reasonLabel(point.reason || point.reading?.reason) || point.reading?.quality || 'Unavailable'}</td>
+                          </tr>)}</tbody>
+                        </table></div>}
+                  </section>
+                )}
+                {route === 'compare' && (
+                  <fieldset className={panel}>
+                    <legend className="font-semibold">Choose up to four stations</legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {stations.map(item => <label key={item.id} className="flex items-center gap-2">
+                        <input type="checkbox" checked={compare.includes(item.id)} disabled={compare.length === 4 && !compare.includes(item.id)}
+                          onChange={event => setCompare(event.target.checked ? [...compare, item.id] : compare.filter(id => id !== item.id))} />
+                        {item.name}
+                      </label>)}
+                    </div>
+                  </fieldset>
+                )}
+                {tableStations.length > 0 && (
+                  <section className={panel} aria-labelledby="station-list">
+                    <h2 id="station-list" className="text-lg font-semibold">{route === 'compare' ? 'Common-window readings' : 'Station readings'}</h2>
+                    <div className="mt-3 overflow-x-auto"><table className="w-full text-left">
+                      <thead><tr><th scope="col">Station</th><th scope="col">{METRICS[metric]}</th><th scope="col">Status</th></tr></thead>
+                      <tbody>{tableStations.map(item => {
+                        const summary = data.stationMetrics.find(value => value.stationId === item.id);
+                        return <tr key={item.id} className="border-t border-light-border dark:border-dark-border">
+                          <th scope="row" className="py-2 pr-3 font-medium"><button className="text-left underline" type="button" onClick={() => setSelected(item.id)}>{item.name}</button></th>
+                          <td className="pr-3">{formatReading(summary?.reading)}</td>
+                          <td>{reasonLabel(summary?.reason || summary?.reading?.reason) || (summary?.reading?.quality === 'VALID' ? 'Valid' : 'Unavailable')}</td>
+                        </tr>;
+                      })}</tbody>
+                    </table></div>
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </>
+  );
+}

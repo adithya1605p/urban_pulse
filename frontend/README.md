@@ -1,20 +1,14 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# UrbanPulse frontend
 
-# Run and deploy your AI Studio app
+Run the Go API from `backend/` with `go run ./cmd/api`. In `frontend/`, use Bun 1.3.14.
 
-This contains everything you need to run your app locally.
+```powershell
+bun install --frozen-lockfile --ignore-scripts
+bun run dev
+```
 
-View your app in AI Studio: https://ai.studio/apps/b9b5a0ff-8c12-4a83-b364-00a6b84948f8
+Open `http://127.0.0.1:3000`. Vite forwards relative `/api/v1` requests to the Go API at `http://127.0.0.1:8080`. If you used another Go listener, set `URBANPULSE_API_TARGET` in the shell before starting Vite. `bun run preview` uses the same proxy for a local built-app smoke test.
 
-## Run Locally
+The default UI uses the backend's public overview and station history. The map plots catalog coordinates and shows reference stations while verification is pending. It does not use synthetic telemetry when the API is unavailable. Mock operator and DEMO screens remain available for local design review with `VITE_ENABLE_PROTOTYPE=true` in the development server.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Use `bun run lint` and `bun run build` to check the frontend. The production bundle is static. The public HTTPS edge serves this bundle and proxies `/api/v1/` to the private Go API. See [application release and AWS handoff](../backend/docs/application-release.md).
