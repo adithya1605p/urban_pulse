@@ -3,6 +3,8 @@
 **Date:** 22 December 2026  
 **Status:** Implemented local slice, proposed wire contract, no cloud or live-source integration
 
+This note records the first local slice. See [the catalog and cloud handoff](backend-catalog-and-cloud-handoff.md) for the current API behavior, fixture instructions and release dependencies.
+
 ## What changed
 
 The backend now exposes a repository-backed public query slice under `/api/v1`.
