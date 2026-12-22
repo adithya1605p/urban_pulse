@@ -1,5 +1,7 @@
 # UrbanPulse public application release
 
+See the [Hyderabad integration audit](hyderabad-integration-audit.md) for the current scope, source verification findings and teammate checklist.
+
 This release connects the frontend's overview, station locations, hour-by-hour history and common-window comparison to the Go public API. The Lambda processor validates LIVE gzip archives, records canonical readings and corrections in DynamoDB, and computes hourly projections. The public API uses the same reviewed catalog version and reads the projected hours. Public AQI, ward operations, account sign-in, advisories, notifications and controlled DEMO require their remaining application and approval work. The production frontend leaves those prototype actions out of its navigation.
 
 ## Build
@@ -52,7 +54,7 @@ The upstream URL has no URI suffix, so the API receives the full path. Keep `/he
 
 ## Processor and durable state
 
-- Set `AWS_REGION`, `DATA_BUCKET`, `DATA_BUCKET_OWNER`, `RAW_QUEUE_ARN`, `TELEMETRY_TABLE`, `OPS_TABLE`, and `LIVE_CATALOG_PATH`. Use the Lambda execution role and the approved SQS event mapping with partial batch responses. Match Lambda architecture to the ZIP. Use a timeout below the five-minute batch claim lease and size the queue visibility timeout for the deployed Lambda.
+- Use the region supplied by the Lambda runtime. Set `DATA_BUCKET`, `DATA_BUCKET_OWNER`, `RAW_QUEUE_ARN`, `TELEMETRY_TABLE`, `OPS_TABLE`, and `LIVE_CATALOG_PATH`. Use the Lambda execution role and the approved SQS event mapping with partial batch responses. Match Lambda architecture to the ZIP. Use a timeout below the five-minute batch claim lease and size the queue visibility timeout for the deployed Lambda.
 - Send only `raw/live/` object-created events to this deployment. The current worker only consumes LIVE batches. Give the worker object read and versioned-object read as applicable on that prefix. Supply a DLQ for malformed archives, mismatched inventory, and repeated infrastructure failures.
 - Configure a maintenance invocation with `{"kind":"RECOMPUTE_DIRTY_HOURS"}` at the collector cadence. Work is bounded to 100 completed dirty hours per drain. The durable pending queue allows work to survive a restart and lets completed hours be recomputed when collection pauses. Monitor backlog before increasing processing concurrency.
 - Use the existing telemetry and ops tables with string `PK` and `SK`. DynamoDB items store a `document` binary attribute with UTF-8 JSON and separate CAS attributes. Telemetry uses `RAW#LIVE#-#<stationId>#<metric>#<sensorId>#<YYYYMM>` and `HOUR#LIVE#-#<stationId>#<metric>#<YYYYMM>`, partitioned by the UTC period end. Sort time strings use `20060102T150405.000000000Z`. Revision rows use `REV#LIVE#<readingId>`. Ops rows use `BATCH#<batchId>/META` and `WORK#PENDING/HOUR#<endKey>#<stationId>#<metric>`. The active inventory file is the release input for both services. Existing cloud table layouts with different attribute representations require coordination before enabling the processor.

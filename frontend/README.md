@@ -1,5 +1,7 @@
 # UrbanPulse frontend
 
+For the shared root `.env`, use the [local startup guide](../README.md). The [integration audit](../backend/docs/hyderabad-integration-audit.md) lists pending role and notification work.
+
 Run the Go API from `backend/` with `go run ./cmd/api`. In `frontend/`, use Bun 1.3.14.
 
 ```powershell

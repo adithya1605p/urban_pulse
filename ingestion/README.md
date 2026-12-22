@@ -1,5 +1,7 @@
 # UrbanPulse data ingestion
 
+Use the [root launcher](../README.md) on Windows to load the private root `.env`. Run `node scripts/local.mjs discover` for all Hyderabad registry locations or `node scripts/local.mjs review` to rebuild the disabled draft offline. Each combined draft has a matching evidence index. A single-location probe is optional.
+
 The collector runs locally and fetches original OpenAQ observations for the reviewed station and sensor catalog. It writes compressed candidate archives for the Go processor. A missing LIVE period stays unmeasured. The collector can generate fictional data for uncovered completed hours in a separate DEMO archive.
 
 ## Inputs
@@ -13,11 +15,11 @@ The collector runs locally and fetches original OpenAQ observations for the revi
 From `ingestion/`, with the key and catalog path set in the shell:
 
 ```powershell
-go run ./cmd/collector-cli discover -location 344103 -output ./out
+go run ./cmd/collector-cli network -registry ../backend/internal/query/seed_registry.json -output ./out
 go run ./cmd/collector-cli collect -output ./out
 ```
 
-Start with an approved single-station catalog. Discovery records location/sensor metadata for review. The collector activates only the instruments already enabled and verified in the reviewed catalog. Validate the catalog with `go run ./cmd/adminctl validate-catalog <catalog.json>` from `backend/` before the first sweep.
+Network discovery records location and sensor metadata for review. Collection is a separate step. It uses only instruments enabled and verified in the reviewed catalog. The root launcher's collect command validates that catalog before the sweep.
 
 - `collect` uses the latest logical half-hour tick unless you pass `-scheduled-at <UTC RFC3339>`. Each sensor uses three hours of overlap, clipped to `T0`. One station in each of the first 14 local scheduler slots gets a 48-hour overlap for late observations.
 - `watch` performs a sweep at the current eligible slot and then at each half-hour boundary. It runs sequentially until interrupted. Use one watcher per OpenAQ key and check account limits before increasing scope. [OpenAQ rate limits](https://docs.openaq.org/using-the-api/rate-limits)
@@ -45,7 +47,7 @@ From `backend/`, check a collected LIVE archive through the processor's evidence
 go run ./cmd/adminctl verify-live-archive <catalog.json> <batch.json.gz>
 ```
 
-Review the inserted, duplicate, rejected, and skipped counts. A zero count can be a valid source result. For a provider smoke test, confirm that an authorized post-`T0) measurement actually reaches the canonical store. The collector and backend pin the same ingestion schema bytes. The lock records the source revision and SHA-256.
+Review the inserted, duplicate, rejected, and skipped counts. A zero count can be a valid source result. For a provider smoke test, confirm that an authorized post-`T0` measurement actually reaches the canonical store. The collector and backend pin the same ingestion schema bytes. The lock records the source revision and SHA-256.
 
 ## AWS handoff
 
