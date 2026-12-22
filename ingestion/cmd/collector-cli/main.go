@@ -30,9 +30,32 @@ func main() {
 
 func run(ctx context.Context, args []string, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: collector-cli <collect|watch|reconcile|discover|network|noise|verify> [flags]")
+		return errors.New("usage: collector-cli <collect|watch|reconcile|discover|network|probe|noise|verify> [flags]")
 	}
 	switch args[0] {
+	case "probe":
+		if len(args) != 1 {
+			return errors.New("probe reads a reviewed LIVE_CATALOG_PATH and takes no flags")
+		}
+		project, err := inventory.Load(os.Getenv("LIVE_CATALOG_PATH"))
+		if err != nil {
+			return err
+		}
+		client, err := openaq.New(os.Getenv("OPENAQ_API_KEY"))
+		if err != nil {
+			return err
+		}
+		job, cancel := context.WithTimeout(ctx, 11*time.Minute+30*time.Second)
+		defer cancel()
+		probe, err := collector.New(client).Probe(job, project.Sensors)
+		if err != nil {
+			return err
+		}
+		path, err := saveReview("out", "preview/"+probe.CheckedAt.Format("20060102T150405.000000000Z")+".json", probe)
+		if err == nil {
+			_, err = fmt.Fprintf(out, "Local source check saved at %s (%d sensors, excluded from LIVE history)\n", path, len(probe.Samples))
+		}
+		return err
 	case "collect", "watch", "reconcile", "noise":
 		return collect(ctx, args[0], args[1:], out)
 	case "discover":

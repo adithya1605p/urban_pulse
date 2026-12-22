@@ -81,6 +81,7 @@ function main() {
       if (catalog) validate();
       return run('backend', 'go', ['run', './cmd/api'], {
         APP_ENV, HTTP_ADDR, APP_ORIGIN, LOG_LEVEL: LOG_LEVEL || 'info', LOCAL_CATALOG_PATH: catalog,
+        LOCAL_INGESTION_DIR: catalog ? join(root, 'ingestion/out') : '',
       });
     case 'web':
       return run('frontend', 'bun', ['run', 'vite', '--host', '127.0.0.1', '--strictPort', '--port', APP_ORIGIN.split(':').at(-1)], {
@@ -95,6 +96,12 @@ function main() {
         join(root, 'backend/internal/query/seed_registry.json'), ...(refresh ? [] : ['-cached'])],
         refresh ? { OPENAQ_API_KEY } : {});
     }
+    case 'probe':
+    case 'watch':
+      validate();
+      requireKey();
+      return run('ingestion', 'go', ['run', './cmd/collector-cli', command],
+        { OPENAQ_API_KEY, LIVE_CATALOG_PATH: catalog });
     case 'collect': {
       validate();
       requireKey();
@@ -103,11 +110,11 @@ function main() {
       const batch = /^LIVE archive (.+\.json\.gz) records=/m.exec(output)?.[1];
       if (!batch) throw new Error('The collector did not report a LIVE archive.');
       verify(catalog, resolve(root, 'ingestion', batch));
-      console.log('Verification uses a temporary store. Check the counts above. The dashboard is unchanged.');
+      console.log('Verification is separate. A running local API with this catalog imports the archive automatically.');
       return;
     }
     default:
-      throw new Error('Usage: node scripts/local.mjs check|api|web|offline|discover|review|collect');
+      throw new Error('Usage: node scripts/local.mjs check|api|web|offline|discover|review|probe|collect|watch');
   }
 }
 
