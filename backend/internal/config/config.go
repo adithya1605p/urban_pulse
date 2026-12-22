@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"strconv"
@@ -19,6 +20,12 @@ type Config struct {
 	LocalIngestionDir string
 	CloudCatalogPath  string
 	TelemetryTable    string
+	// LocalAuthAccountsPath enables local sign-in from a hashed accounts
+	// file written by adminctl seed. APP_ENV=local only.
+	LocalAuthAccountsPath string
+	// TrustedProxyCIDRs is a validated comma-separated list of edge
+	// networks whose X-Forwarded-For is believed for rate limiting.
+	TrustedProxyCIDRs string
 }
 
 func Load() (Config, error) {
@@ -34,10 +41,14 @@ func Load() (Config, error) {
 		cfg.AppOrigin = envOr("APP_ORIGIN", "http://localhost:5173")
 		cfg.LocalCatalogPath = os.Getenv("LOCAL_CATALOG_PATH")
 		cfg.LocalIngestionDir = os.Getenv("LOCAL_INGESTION_DIR")
+		cfg.LocalAuthAccountsPath = os.Getenv("LOCAL_AUTH_ACCOUNTS_PATH")
 
 	case "dev":
 		if os.Getenv("LOCAL_CATALOG_PATH") != "" {
 			return Config{}, fmt.Errorf("LOCAL_CATALOG_PATH requires APP_ENV=local")
+		}
+		if os.Getenv("LOCAL_AUTH_ACCOUNTS_PATH") != "" {
+			return Config{}, fmt.Errorf("LOCAL_AUTH_ACCOUNTS_PATH requires APP_ENV=local")
 		}
 		cfg.HTTPAddr = os.Getenv("HTTP_ADDR")
 		cfg.AppOrigin = os.Getenv("APP_ORIGIN")
@@ -57,6 +68,7 @@ func Load() (Config, error) {
 	}
 
 	cfg.LogLevel = level
+	cfg.TrustedProxyCIDRs = strings.TrimSpace(os.Getenv("TRUSTED_PROXY_CIDRS"))
 
 	if err := cfg.validate(); err != nil {
 		return Config{}, err
@@ -109,6 +121,10 @@ func (c Config) validate() error {
 		return fmt.Errorf("dev environment requires an HTTPS APP_ORIGIN")
 	}
 
+	if _, err := parseTrustedProxies(c.TrustedProxyCIDRs); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -142,4 +158,29 @@ func parseLogLevel(value string) (slog.Level, error) {
 			"invalid LOG_LEVEL: %q", value,
 		)
 	}
+}
+
+// TrustedProxies returns the parsed TRUSTED_PROXY_CIDRS. Load has already
+// validated the value.
+func (c Config) TrustedProxies() []netip.Prefix {
+	prefixes, _ := parseTrustedProxies(c.TrustedProxyCIDRs)
+	return prefixes
+}
+
+func parseTrustedProxies(value string) ([]netip.Prefix, error) {
+	if value == "" {
+		return nil, nil
+	}
+	var prefixes []netip.Prefix
+	for _, item := range strings.Split(value, ",") {
+		prefix, err := netip.ParsePrefix(strings.TrimSpace(item))
+		if err != nil {
+			return nil, fmt.Errorf("invalid TRUSTED_PROXY_CIDRS entry %q", strings.TrimSpace(item))
+		}
+		if prefix.Bits() == 0 {
+			return nil, fmt.Errorf("TRUSTED_PROXY_CIDRS must not trust every address")
+		}
+		prefixes = append(prefixes, prefix.Masked())
+	}
+	return prefixes, nil
 }

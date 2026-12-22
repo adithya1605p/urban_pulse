@@ -33,10 +33,15 @@ func RunAPI(
 	}
 	defer stopRuntime()
 
-	router := httptransport.NewRouter(
+	authOptions, err := configureAuth(ctx, cfg, logger)
+	if err != nil {
+		return fmt.Errorf("initialize auth: %w", err)
+	}
+
+	router := httptransport.NewRouterWithOptions(
 		logger,
 		healthService,
-		publicService,
+		httptransport.Options{Public: publicService, Auth: authOptions},
 	)
 
 	server := &http.Server{

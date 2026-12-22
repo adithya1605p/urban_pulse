@@ -18,6 +18,8 @@ func clearEnv(t *testing.T) {
 		"LOCAL_CATALOG_PATH",
 		"LIVE_CATALOG_PATH",
 		"TELEMETRY_TABLE",
+		"LOCAL_AUTH_ACCOUNTS_PATH",
+		"TRUSTED_PROXY_CIDRS",
 	}
 
 	for _, key := range keys {
@@ -191,5 +193,35 @@ func TestLoadInvalidConfig(t *testing.T) {
 				)
 			}
 		})
+	}
+}
+
+func TestAuthConfig(t *testing.T) {
+	clearEnv(t)
+	t.Setenv("LOCAL_AUTH_ACCOUNTS_PATH", ".local/accounts.json")
+	t.Setenv("TRUSTED_PROXY_CIDRS", "10.0.0.0/8, 192.168.1.7/32")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.LocalAuthAccountsPath != ".local/accounts.json" || len(cfg.TrustedProxies()) != 2 {
+		t.Fatalf("unexpected auth config %+v", cfg)
+	}
+
+	for _, bad := range []string{"10.0.0.1", "0.0.0.0/0", "10.0.0.0/8,,"} {
+		clearEnv(t)
+		t.Setenv("TRUSTED_PROXY_CIDRS", bad)
+		if _, err := Load(); err == nil {
+			t.Fatalf("TRUSTED_PROXY_CIDRS=%q must be rejected", bad)
+		}
+	}
+
+	clearEnv(t)
+	t.Setenv("APP_ENV", "dev")
+	t.Setenv("HTTP_ADDR", "0.0.0.0:8080")
+	t.Setenv("APP_ORIGIN", "https://urbanpulse.example")
+	t.Setenv("LOCAL_AUTH_ACCOUNTS_PATH", ".local/accounts.json")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "APP_ENV=local") {
+		t.Fatalf("local accounts file must be refused in dev, got %v", err)
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -70,5 +72,35 @@ func TestRunAPIShutdown(t *testing.T) {
 	case <-time.After(12 * time.Second):
 
 		t.Fatal("server failed to shut down")
+	}
+}
+
+func TestConfigureAuthLocalAccountsFile(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	cfg := config.Config{AppEnv: "local", AppOrigin: "http://localhost:5173"}
+	options, err := configureAuth(context.Background(), cfg, logger)
+	if err != nil || options != nil {
+		t.Fatalf("auth must stay disabled without an accounts file: %v %v", options, err)
+	}
+
+	cfg.LocalAuthAccountsPath = filepath.Join(t.TempDir(), "accounts.json")
+	options, err = configureAuth(context.Background(), cfg, logger)
+	if err != nil || options == nil {
+		t.Fatalf("missing accounts file must enable an empty local store: %v", err)
+	}
+	if options.CookieName != "env_session_local" || options.SecureCookie {
+		t.Fatalf("local HTTP must use the distinct non-Secure cookie: %+v", options)
+	}
+
+	if err := os.WriteFile(cfg.LocalAuthAccountsPath, []byte(`{"schemaVersion":"9"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := configureAuth(context.Background(), cfg, logger); err == nil {
+		t.Fatal("an invalid accounts file must fail startup")
+	}
+
+	dev := config.Config{AppEnv: "dev", AppOrigin: "https://urbanpulse.example", LocalAuthAccountsPath: "ignored"}
+	if options, err := configureAuth(context.Background(), dev, logger); err != nil || options != nil {
+		t.Fatal("dev must never fall back to the memory auth store")
 	}
 }
