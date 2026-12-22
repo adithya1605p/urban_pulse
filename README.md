@@ -25,6 +25,8 @@ Open [the public dashboard](http://127.0.0.1:3000). Stop each terminal with Ctrl
 
 The launcher reads the root `.env` and ignores stale catalog paths from PowerShell. Direct Go commands still use shell variables. Restart the launcher after changing the file. Keep real values private. The key goes only to the collector process. Leave `VITE_ENABLE_PROTOTYPE=false` for the API-backed view.
 
+With the approved local catalog in `.env`, `node scripts/local.mjs api` watches `ingestion/out/raw/live/`. Every complete LIVE archive is validated, processed into the API's temporary memory store and aggregated into completed IST hours. DEMO archives are intentionally ignored. Restarting the API starts with an empty store and replays existing LIVE archives.
+
 ## Ingestion and verification
 
 | Command from the root | Result |
@@ -32,8 +34,9 @@ The launcher reads the root `.env` and ignores stale catalog paths from PowerShe
 | `node scripts/local.mjs offline` | Tests collector output and backend validation using one fictional record in a disposable store. No key required. |
 | `node scripts/local.mjs discover` | Uses `OPENAQ_API_KEY` in the root `.env` to request metadata for every registry location and prepare one disabled catalog draft. |
 | `node scripts/local.mjs review` | Rebuilds a combined draft from the newest saved metadata for each registry location, without calling the provider. Check capture dates in the evidence file. |
+| `node scripts/local.mjs probe` | Checks recent measurements for all enabled reference sensors and writes a source preview without creating LIVE history. |
 | `node scripts/local.mjs collect` | After review and activation, validates the catalog, runs one sweep and verifies its exact LIVE output. Inspect the record, incomplete and rejection counts. |
 
 A catalog tells the collector which instruments to read at each station and tells the API which sensor represents each metric. It also records the start time for the project. Leave `LIVE_CATALOG_PATH` empty while the draft is under review. Never point it at a fixture, seed list or unreviewed draft. Once approved, use the existing file's absolute path or a path relative to the root. A file under `.local/` stays out of Git.
 
-Discovery saves local files in `ingestion/out/metadata/openaq/` and `ingestion/out/review/`. Collection writes separate LIVE and DEMO archives. Verification discards its memory store on exit. The running local API cannot see those readings yet. See [ingestion](ingestion/README.md) and [application release](backend/docs/application-release.md) for component details.
+Discovery saves local files in `ingestion/out/metadata/openaq/` and `ingestion/out/review/`. Collection writes separate LIVE and DEMO archives. Verification discards its memory store on exit. See [ingestion](ingestion/README.md) and [application release](backend/docs/application-release.md) for component details.

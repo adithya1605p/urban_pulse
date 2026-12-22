@@ -49,6 +49,8 @@ go run ./cmd/adminctl verify-live-archive <catalog.json> <batch.json.gz>
 
 Review the inserted, duplicate, rejected, and skipped counts. A zero count can be a valid source result. For a provider smoke test, confirm that an authorized post-`T0` measurement actually reaches the canonical store. The collector and backend pin the same ingestion schema bytes. The lock records the source revision and SHA-256.
 
+When the local API is started through `node scripts/local.mjs api`, it watches `ingestion/out/raw/live/` and consumes completed archives into its temporary memory store. It never consumes `raw/simulated/`, and it loses temporary readings when stopped. This path is for local integration only.
+
 ## AWS handoff
 
 This local executable writes files. During AWS integration, wire the same collector to the approved scheduler and private S3 writer, with the OpenAQ key supplied through the approved secret path. Verify one authorized station and the exact source archive before enabling the full cadence. Send the LIVE prefix to the current processor. The generated DEMO archives await their own processing and public display path. [Backend application release](../backend/docs/application-release.md)
