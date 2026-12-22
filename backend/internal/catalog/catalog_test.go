@@ -141,3 +141,22 @@ func TestInvalidMapping(t *testing.T) {
 		t.Errorf("expected invalid catalog, got %v", err)
 	}
 }
+
+func TestHasVerifiedWard(t *testing.T) {
+	pending, sensor := testInventory()
+	verified := pending
+	verified.ID, verified.SourceLocationID = "OAQ:888888", 888888
+	verified.MappingStatus, verified.WardID, verified.BoundaryVersion = MappingVerified, "FICTIONAL-WARD-1", "test-boundary-v1"
+	snapshot, err := NewSnapshot("test-v1", []Station{pending, verified}, []Sensor{sensor})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !snapshot.HasVerifiedWard("FICTIONAL-WARD-1") {
+		t.Fatal("verified station ward must be recognized")
+	}
+	for _, ward := range []string{"", "FICTIONAL-WARD-2"} {
+		if snapshot.HasVerifiedWard(ward) {
+			t.Fatalf("ward %q must not be verified", ward)
+		}
+	}
+}

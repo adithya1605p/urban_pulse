@@ -161,6 +161,21 @@ func (s *Snapshot) Version() string {
 	return s.version
 }
 
+// HasVerifiedWard reports whether wardID is the verified mapping of at least
+// one catalog station. Only such wards may receive a WARD_OPERATOR account;
+// pending, outside and ambiguous stations carry no ward.
+func (s *Snapshot) HasVerifiedWard(wardID string) bool {
+	if wardID == "" {
+		return false
+	}
+	for _, station := range s.stations {
+		if station.MappingStatus == MappingVerified && station.WardID == wardID {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Snapshot) ResolveLive(
 	stationID string,
 	sensorID string,

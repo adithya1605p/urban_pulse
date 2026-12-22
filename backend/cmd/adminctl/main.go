@@ -16,18 +16,24 @@ import (
 )
 
 func main() {
-	if err := run(os.Args[1:], os.Stdout); err != nil {
+	if err := run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(args []string, out io.Writer) error {
+const usage = "usage: urbanpulse-admin validate-catalog <catalog.json> | verify-live-archive <catalog.json> <batch.json.gz> | " +
+	"seed --accounts <file> --username <name> --role ADMIN|WARD_OPERATOR [--ward <id> --catalog <catalog.json>] [--password-stdin]"
+
+func run(args []string, stdin io.Reader, out, errOut io.Writer) error {
+	if len(args) > 0 && args[0] == "seed" {
+		return seed(args[1:], stdin, out, errOut)
+	}
 	if len(args) == 3 && args[0] == "verify-live-archive" {
 		return verifyArchive(args[1], args[2], out)
 	}
 	if len(args) != 2 || args[0] != "validate-catalog" {
-		return fmt.Errorf("usage: urbanpulse-admin validate-catalog <catalog.json> | verify-live-archive <catalog.json> <batch.json.gz>")
+		return fmt.Errorf("%s", usage)
 	}
 	project, err := catalog.LoadProjectFile(args[1])
 	if err != nil {
