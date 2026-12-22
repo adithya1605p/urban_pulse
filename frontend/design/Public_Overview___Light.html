@@ -1,0 +1,671 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanPulse — Hyderabad Civic Environmental Observatory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1f78a65598f7c178===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqi-good': '#18864B',
+        'on-aqi-good': '#FFFFFF',
+        'aqi-satisfactory': '#92C957',
+        'on-aqi-satisfactory': '#102C35',
+        'aqi-moderate': '#F0D14F',
+        'on-aqi-moderate': '#102C35',
+        'aqi-poor': '#EA8C36',
+        'on-aqi-poor': '#102C35',
+        'aqi-very-poor': '#C33E35',
+        'on-aqi-very-poor': '#FFFFFF',
+        'aqi-severe': '#762B38',
+        'on-aqi-severe': '#FFFFFF',
+        'aqi-unavailable': '#B7C2C6',
+        'on-aqi-unavailable': '#102C35',
+        'light-canvas': '#F3F6F7',
+        'light-surface': '#FFFFFF',
+        'light-muted': '#E9F0F0',
+        'light-on-surface': '#102C35',
+        'light-on-surface-muted': '#48626C',
+        'light-border': '#CFDBDE',
+        'light-primary': '#006B61',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-tint': '#E8F3F0',
+        'light-on-primary-tint': '#005048',
+        'light-amber': '#EA8C36',
+        'light-amber-tint': '#FFEDE3',
+        'light-on-amber-tint': '#6E3900',
+        'light-blue': '#0284C7',
+        'light-blue-tint': '#E7F2FF',
+        'light-on-blue-tint': '#004B73',
+        'light-coral': '#C33E35',
+        'light-coral-tint': '#FFEDEA',
+        'light-on-coral-tint': '#8D1514',
+        'light-demo': '#6540A2',
+        'light-on-demo': '#FFFFFF',
+        'light-demo-tint': '#F7EDFF',
+        'light-on-demo-tint': '#3F147B',
+        'dark-canvas': '#0D1317',
+        'dark-surface': '#151E24',
+        'dark-muted': '#1E2B33',
+        'dark-on-surface': '#EDF4F7',
+        'dark-on-surface-muted': '#94B0BB',
+        'dark-border': '#2A3B45',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#00201C',
+        'dark-primary-tint': '#003732',
+        'dark-on-primary-tint': '#83D5C9',
+        'dark-amber': '#F4943D',
+        'dark-amber-tint': '#2F1500',
+        'dark-on-amber-tint': '#FFB77E',
+        'dark-blue': '#38BDF8',
+        'dark-blue-tint': '#003351',
+        'dark-on-blue-tint': '#93CCFF',
+        'dark-coral': '#F36154',
+        'dark-coral-tint': '#410002',
+        'dark-on-coral-tint': '#FFB4AB',
+        'dark-demo': '#A78BFA',
+        'dark-on-demo': '#270058',
+        'dark-demo-tint': '#3F147B',
+        'dark-on-demo-tint': '#ECDCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['64px', { lineHeight: '72px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-tv-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'tv-label': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-canvas dark:bg-dark-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <!-- Sticky Top Header (68px) -->
+  <header class="sticky top-0 z-30 h-[68px] bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border">
+    <div class="max-w-[1440px] mx-auto h-full px-lg lg:px-2xl flex items-center justify-between gap-md">
+      <!-- Brand -->
+      <a href="#overview" class="flex items-center gap-sm shrink-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 12 6 12 9 4 14 20 17 12 22 12"></polyline>
+          </svg>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="headline-sm">UrbanPulse</span>
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Hyderabad, Telangana</span>
+        </div>
+      </a>
+
+      <!-- Center Nav -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-xs">
+        <a href="#overview" aria-current="page" class="px-md py-sm rounded-DEFAULT bg-light-primary-tint text-light-on-primary-tint dark:bg-dark-primary-tint dark:text-dark-on-primary-tint font-label text-label-lg" data-design-text-token="label-lg">Overview</a>
+        <a href="#map" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Map</a>
+        <a href="#wards" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Wards</a>
+        <a href="#compare" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Compare</a>
+        <a href="#advisories" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Advisories</a>
+        <a href="#methodology" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Methodology</a>
+        <a href="#demo" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Demo</a>
+        <a href="#display" class="px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">TV Display</a>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-md shrink-0">
+        <button id="themeToggle" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to dark theme" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+          <span data-design-text-token="label-md">Light</span>
+        </button>
+        <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-lg py-sm rounded-DEFAULT bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-lg hover:bg-light-muted dark:hover:bg-dark-muted transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Sign in</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-2xl py-2xl flex flex-col gap-xl">
+
+    <!-- Context Bar -->
+    <section aria-label="Regional context controls" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg px-xl py-md flex flex-wrap items-center justify-between gap-md shadow-sm">
+      <div class="flex flex-wrap items-center gap-md">
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Hyderabad Region</h1>
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-aqi-good text-on-aqi-good font-label text-label-md">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">radio_button_checked</span>
+          <span data-design-text-token="label-md">LIVE Data</span>
+        </span>
+        <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:15 IST</span>
+        <span class="px-sm py-xs rounded-sm bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Fixture</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md">
+        <!-- Window Switcher -->
+        <div role="group" aria-label="Time window" class="inline-flex items-center p-xs rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+          <button type="button" class="px-md py-xs rounded-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-md">1h</button>
+          <button type="button" class="px-md py-xs rounded-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-md">6h</button>
+          <button type="button" aria-pressed="true" class="px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm font-label text-label-md tabular-nums" data-design-text-token="label-md">24h</button>
+          <button type="button" class="px-md py-xs rounded-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-md">7d</button>
+        </div>
+
+        <!-- Metric Dropdown -->
+        <label class="inline-flex items-center gap-sm">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Metric</span>
+          <select aria-label="Select environmental metric" class="px-md py-xs rounded-DEFAULT bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option selected>Indian AQI</option>
+            <option>PM2.5 (µg/m³)</option>
+            <option>PM10 (µg/m³)</option>
+            <option>Temperature (°C)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- 4 Multi-Color KPI Bento Tiles -->
+    <section aria-label="Regional summary metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+      <!-- KPI 1: Teal -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-primary dark:bg-dark-primary" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-md pt-xs mb-md">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Reporting Stations</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-tint text-light-on-primary-tint dark:bg-dark-primary-tint dark:text-dark-on-primary-tint" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">sensors</span>
+          </span>
+        </header>
+        <div>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">11 / 14</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs" data-design-text-token="body-sm">3 offline</p>
+        </div>
+      </article>
+
+      <!-- KPI 2: Amber -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-amber dark:bg-dark-amber" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-md pt-xs mb-md">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Valid Indian AQI</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-amber-tint text-light-on-amber-tint dark:bg-dark-amber-tint dark:text-dark-on-amber-tint" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">air</span>
+          </span>
+        </header>
+        <div>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">9 / 14</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs" data-design-text-token="body-sm">2 stale</p>
+        </div>
+      </article>
+
+      <!-- KPI 3: Blue -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-blue dark:bg-dark-blue" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-md pt-xs mb-md">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Wards Monitored</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-blue-tint text-light-on-blue-tint dark:bg-dark-blue-tint dark:text-dark-on-blue-tint" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">location_city</span>
+          </span>
+        </header>
+        <div>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">8 / 150</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs" data-design-text-token="body-sm">GHMC wards</p>
+        </div>
+      </article>
+
+      <!-- KPI 4: Coral -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-coral dark:bg-dark-coral" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-md pt-xs mb-md">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Active Public Advisories</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-coral-tint text-light-on-coral-tint dark:bg-dark-coral-tint dark:text-dark-on-coral-tint" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">campaign</span>
+          </span>
+        </header>
+        <div>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">1</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs" data-design-text-token="body-sm">Sanathnagar corridor</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 8/4 Split Grid: Map + Selected Station Rail -->
+    <section aria-label="Hyderabad station map and selected station details" class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+      <!-- Left (8 cols): Hyderabad Region Map -->
+      <div class="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Hyderabad Station Network</h2>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Station intensity only — not measured between stations</p>
+          </div>
+          <!-- Floating Toggle -->
+          <div role="group" aria-label="Map layer mode" class="inline-flex items-center p-xs rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+            <button type="button" aria-pressed="true" class="px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm font-label text-label-md" data-design-text-token="label-md">Stations</button>
+            <button type="button" class="px-md py-xs rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-md" data-design-text-token="label-md">Station Intensity</button>
+          </div>
+        </div>
+
+        <!-- Vector Map Canvas -->
+        <div class="relative w-full h-[380px] rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border overflow-hidden">
+          <svg viewBox="0 0 800 420" class="w-full h-full" role="img" aria-label="Map of Hyderabad monitoring stations showing AQI markers">
+            <!-- Subtle Municipal Grid & ORR -->
+            <path d="M 110 210 C 110 95, 250 45, 420 50 C 590 55, 700 115, 700 220 C 700 325, 570 375, 400 375 C 230 375, 110 325, 110 210 Z" fill="none" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-width="2" stroke-dasharray="6 4"></path>
+            <!-- Arterial Roads -->
+            <line x1="80" y1="220" x2="720" y2="210" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-width="1.5"></line>
+            <line x1="400" y1="30" x2="415" y2="390" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-width="1.5"></line>
+            <!-- Hussain Sagar Lake -->
+            <path d="M 380 175 C 400 165, 425 180, 418 205 C 410 220, 382 215, 375 198 Z" fill="currentColor" class="text-light-blue-tint dark:text-dark-blue-tint" stroke="currentColor" stroke-width="1"></path>
+            <!-- Musi River -->
+            <path d="M 160 285 Q 290 250 410 275 T 670 295" fill="none" stroke="currentColor" class="text-light-blue dark:text-dark-blue opacity-40" stroke-width="6" stroke-linecap="round"></path>
+
+            <!-- Zone Labels -->
+            <text x="145" y="105" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label">PATANCHERU</text>
+            <text x="535" y="110" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label">KAPRA / ECIL</text>
+            <text x="260" y="340" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label">RAJENDRANAGAR</text>
+
+            <!-- Station Markers -->
+            <!-- Sanathnagar (Selected, 234 Poor) -->
+            <g transform="translate(335, 165)">
+              <circle r="18" fill="none" stroke="#006B61" stroke-width="2.5"></circle>
+              <circle r="12" fill="#EA8C36" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="10" font-weight="700">234</text>
+              <text x="18" y="4" class="fill-light-on-surface dark:fill-dark-on-surface text-label-sm font-label">Sanathnagar</text>
+            </g>
+            <!-- Zoo Park (162 Moderate) -->
+            <g transform="translate(385, 295)">
+              <circle r="11" fill="#F0D14F" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">162</text>
+            </g>
+            <!-- Bollaram (312 Very Poor) -->
+            <g transform="translate(265, 92)">
+              <circle r="11" fill="#C33E35" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700">312</text>
+            </g>
+            <!-- Pashamylaram (188 Moderate) -->
+            <g transform="translate(155, 145)">
+              <circle r="11" fill="#F0D14F" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">188</text>
+            </g>
+            <!-- ECIL Kapra (84 Satisfactory + DEMO diamond nearby) -->
+            <g transform="translate(565, 142)">
+              <circle r="11" fill="#92C957" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">84</text>
+            </g>
+            <!-- Optional Purple DEMO Diamond Marker -->
+            <g transform="translate(595, 155)">
+              <polygon points="0,-8 8,0 0,8 -8,0" fill="#6540A2" stroke="#FFFFFF" stroke-width="1.5"></polygon>
+            </g>
+            <!-- Jubilee Hills (72 Satisfactory) -->
+            <g transform="translate(305, 218)">
+              <circle r="11" fill="#92C957" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">72</text>
+            </g>
+            <!-- Central Univ / Gachibowli (46 Good) -->
+            <g transform="translate(215, 232)">
+              <circle r="11" fill="#18864B" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700">46</text>
+            </g>
+            <!-- Nacharam (145 Moderate, Stale Dashed) -->
+            <g transform="translate(525, 215)">
+              <circle r="11" fill="#F0D14F" stroke="#102C35" stroke-width="2" stroke-dasharray="3 2"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">145</text>
+            </g>
+            <!-- Somajiguda (118 Moderate) -->
+            <g transform="translate(362, 198)">
+              <circle r="11" fill="#F0D14F" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">118</text>
+            </g>
+            <!-- Kokapet (Unavailable Hollow Grey) -->
+            <g transform="translate(228, 285)">
+              <circle r="10" fill="#B7C2C6" fill-opacity="0.35" stroke="#48626C" stroke-width="2"></circle>
+              <text x="0" y="3" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">—</text>
+            </g>
+            <!-- Kompally (Unavailable Hollow Grey) -->
+            <g transform="translate(415, 82)">
+              <circle r="10" fill="#B7C2C6" fill-opacity="0.35" stroke="#48626C" stroke-width="2"></circle>
+              <text x="0" y="3" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">—</text>
+            </g>
+            <!-- New Malakpet (96 Satisfactory) -->
+            <g transform="translate(455, 268)">
+              <circle r="11" fill="#92C957" stroke="#102C35" stroke-width="1.5"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#102C35" font-size="9" font-weight="700">96</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Horizontal 6-Band Indian AQI Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-md pt-xs">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-good text-on-aqi-good font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Good 0–50</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-satisfactory text-on-aqi-satisfactory font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Satisfactory 51–100</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-moderate text-on-aqi-moderate font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Moderate 101–200</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-poor text-on-aqi-poor font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Poor 201–300</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-very-poor text-on-aqi-very-poor font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Very Poor 301–400</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-severe text-on-aqi-severe font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Severe 401+</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-aqi-unavailable text-on-aqi-unavailable font-label text-label-sm" data-design-text-token="label-sm">— Unavailable</span>
+          </div>
+          <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-demo dark:text-dark-demo" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">diamond</span>
+            DEMO Marker
+          </span>
+        </div>
+      </div>
+
+      <!-- Right (4 cols): Selected Station Rail -->
+      <aside aria-label="Selected station telemetry" class="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-start justify-between gap-md">
+            <div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">SELECTED STATION</span>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mt-xs" data-design-text-token="headline-md">Sanathnagar · OAQ:5647</h2>
+            </div>
+            <span class="px-md py-xs rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-md shrink-0" data-design-text-token="label-md">Poor</span>
+          </div>
+
+          <div class="p-lg rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border flex items-baseline justify-between gap-md">
+            <div>
+              <span class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="display-lg">234</span>
+              <span class="font-headline text-headline-sm text-light-on-surface-muted dark:text-dark-on-surface-muted ml-xs" data-design-text-token="headline-sm">AQI</span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-sm">OBSERVED · 10:00 IST</span>
+          </div>
+
+          <!-- 2x2 Secondary Metrics -->
+          <div class="grid grid-cols-2 gap-md">
+            <div class="relative overflow-hidden p-md rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border">
+              <div class="absolute inset-x-0 top-0 h-1 bg-light-amber dark:bg-dark-amber" aria-hidden="true"></div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block pt-xs" data-design-text-token="label-sm">PM2.5</span>
+              <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tabular-nums block mt-xs" data-design-text-token="headline-sm">102 µg/m³</span>
+            </div>
+            <div class="relative overflow-hidden p-md rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border">
+              <div class="absolute inset-x-0 top-0 h-1 bg-light-amber dark:bg-dark-amber" aria-hidden="true"></div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block pt-xs" data-design-text-token="label-sm">PM10</span>
+              <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tabular-nums block mt-xs" data-design-text-token="headline-sm">168 µg/m³</span>
+            </div>
+            <div class="relative overflow-hidden p-md rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border">
+              <div class="absolute inset-x-0 top-0 h-1 bg-light-blue dark:bg-dark-blue" aria-hidden="true"></div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block pt-xs" data-design-text-token="label-sm">Temp</span>
+              <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tabular-nums block mt-xs" data-design-text-token="headline-sm">29.4 °C</span>
+            </div>
+            <div class="relative overflow-hidden p-md rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border">
+              <div class="absolute inset-x-0 top-0 h-1 bg-light-blue dark:bg-dark-blue" aria-hidden="true"></div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block pt-xs" data-design-text-token="label-sm">Humidity</span>
+              <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tabular-nums block mt-xs" data-design-text-token="headline-sm">54% RH</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex flex-col sm:flex-row gap-md pt-md border-t border-light-border dark:border-dark-border">
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 inline-flex items-center justify-center px-lg py-sm rounded-DEFAULT bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">View Station →</span>
+          </button>
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="flex-1 inline-flex items-center justify-center px-lg py-sm rounded-DEFAULT bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-lg hover:bg-light-muted dark:hover:bg-dark-muted transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Add to Compare</span>
+          </button>
+        </footer>
+      </aside>
+    </section>
+
+    <!-- Bottom 2-Column Row: 14-Station Table + 24-Hour Trend Chart -->
+    <section aria-label="Station table and 24-hour trend" class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+      <!-- Searchable 14-Station Table (7 cols) -->
+      <div class="lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">All Regional Stations (14)</h2>
+          <label class="relative flex items-center w-64">
+            <span class="material-symbols-outlined absolute left-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-headline-sm" aria-hidden="true">search</span>
+            <input id="stationSearch" type="search" placeholder="Search station or ward..." class="w-full pl-3xl pr-md py-xs rounded-DEFAULT bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+        </div>
+
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto border border-light-border dark:border-dark-border rounded-md">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-muted dark:bg-dark-muted border-b border-light-border dark:border-dark-border">
+              <tr>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted"><span data-design-text-token="label-md">Station</span></th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted"><span data-design-text-token="label-md">Ward / Status</span></th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted"><span data-design-text-token="label-md">Metric</span></th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted"><span data-design-text-token="label-md">Quality</span></th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted"><span data-design-text-token="label-md">Last Measured IST</span></th>
+              </tr>
+            </thead>
+            <tbody id="stationTableBody" class="divide-y divide-light-border dark:divide-dark-border">
+              <tr class="bg-light-primary-tint dark:bg-dark-primary-tint">
+                <td class="px-md py-sm font-title text-title-md text-light-on-primary-tint dark:text-dark-on-primary-tint" data-design-text-token="title-md">Sanathnagar</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-primary-tint dark:text-dark-on-primary-tint" data-design-text-token="body-sm">Sanathnagar · Active</td>
+                <td class="px-md py-sm font-title text-title-md text-light-on-primary-tint dark:text-dark-on-primary-tint tabular-nums" data-design-text-token="title-md">234 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-sm" data-design-text-token="label-sm">Poor</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-primary-tint dark:text-dark-on-primary-tint tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Bollaram Industrial</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Patancheru · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">312 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-very-poor text-on-aqi-very-poor font-label text-label-sm" data-design-text-token="label-sm">Very Poor</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Pashamylaram</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Sangareddy · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">188 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-moderate text-on-aqi-moderate font-label text-label-sm" data-design-text-token="label-sm">Moderate</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Zoo Park</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Bahadurpura · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">162 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-moderate text-on-aqi-moderate font-label text-label-sm" data-design-text-token="label-sm">Moderate</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Nacharam</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Uppal · Stale</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">145 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-moderate text-on-aqi-moderate font-label text-label-sm" data-design-text-token="label-sm">Stale</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">07:30 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Somajiguda</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Khairatabad · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">118 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-moderate text-on-aqi-moderate font-label text-label-sm" data-design-text-token="label-sm">Moderate</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">New Malakpet</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Malakpet · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">96 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-satisfactory text-on-aqi-satisfactory font-label text-label-sm" data-design-text-token="label-sm">Satisfactory</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">ECIL Kapra</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Kapra · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">84 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-satisfactory text-on-aqi-satisfactory font-label text-label-sm" data-design-text-token="label-sm">Satisfactory</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Jubilee Hills</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Jubilee Hills · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">72 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-satisfactory text-on-aqi-satisfactory font-label text-label-sm" data-design-text-token="label-sm">Satisfactory</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Central University</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Serilingampally · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">46 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-good text-on-aqi-good font-label text-label-sm" data-design-text-token="label-sm">Good</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">ICRISAT Patancheru</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Patancheru · Active</td>
+                <td class="px-md py-sm font-title text-title-md tabular-nums" data-design-text-token="title-md">49 AQI</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-good text-on-aqi-good font-label text-label-sm" data-design-text-token="label-sm">Good</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Kokapet</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Rajendranagar · Offline</td>
+                <td class="px-md py-sm font-title text-title-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="title-md">— Unavailable</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-unavailable text-on-aqi-unavailable font-label text-label-sm" data-design-text-token="label-sm">Missing</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">02:15 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Kompally</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Quthbullapur · Offline</td>
+                <td class="px-md py-sm font-title text-title-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="title-md">— Unavailable</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-unavailable text-on-aqi-unavailable font-label text-label-sm" data-design-text-token="label-sm">Missing</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">01:00 IST</td>
+              </tr>
+              <tr>
+                <td class="px-md py-sm font-title text-title-md" data-design-text-token="title-md">Ramachandrapuram</td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">RC Puram · Offline</td>
+                <td class="px-md py-sm font-title text-title-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="title-md">— Unavailable</td>
+                <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-aqi-unavailable text-on-aqi-unavailable font-label text-label-sm" data-design-text-token="label-sm">Missing</span></td>
+                <td class="px-md py-sm font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">00:45 IST</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 24-Hour Trend Chart (5 cols) -->
+      <div class="lg:col-span-5 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col justify-between gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">24-Hour Trend · Sanathnagar</h2>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Unbridged gap indicates missing sensor telemetry</p>
+          </div>
+          <button id="toggleTrendTable" type="button" class="px-md py-xs rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:opacity-90">
+            <span data-design-text-token="label-md">View Data Table</span>
+          </button>
+        </div>
+
+        <div id="trendChartContainer" class="w-full">
+          <svg viewBox="0 0 460 250" class="w-full h-auto" role="img" aria-label="24-hour AQI trend chart for Sanathnagar showing an unbridged telemetry gap between 03:00 and 06:00 IST">
+            <!-- Horizontal Gridlines -->
+            <line x1="45" y1="30" x2="440" y2="30" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-dasharray="3 3"></line>
+            <line x1="45" y1="85" x2="440" y2="85" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-dasharray="3 3"></line>
+            <line x1="45" y1="140" x2="440" y2="140" stroke="currentColor" class="text-light-border dark:text-dark-border" stroke-dasharray="3 3"></line>
+            <line x1="45" y1="195" x2="440" y2="195" stroke="currentColor" class="text-light-border dark:text-dark-border"></line>
+
+            <!-- Y Axis Labels -->
+            <text x="36" y="34" text-anchor="end" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">300</text>
+            <text x="36" y="89" text-anchor="end" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">200</text>
+            <text x="36" y="144" text-anchor="end" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">100</text>
+            <text x="36" y="199" text-anchor="end" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">0</text>
+
+            <!-- Missing Telemetry Gap Band (03:00 - 06:00 IST) -->
+            <rect x="165" y="25" width="75" height="170" fill="currentColor" class="text-light-muted dark:text-dark-muted"></rect>
+            <text x="202" y="115" text-anchor="middle" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label">Gap</text>
+
+            <!-- Segment 1: 10:00 (prev) to 03:00 IST -->
+            <polyline points="55,105 90,98 125,112 162,120" fill="none" stroke="currentColor" class="text-light-primary dark:text-dark-primary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <!-- Segment 2: 06:00 to 10:00 IST (unbridged!) -->
+            <polyline points="242,95 290,82 340,70 390,68 430,66" fill="none" stroke="currentColor" class="text-light-primary dark:text-dark-primary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <circle cx="430" cy="66" r="4.5" fill="currentColor" class="text-light-amber dark:text-dark-amber"></circle>
+
+            <!-- X Axis Labels -->
+            <text x="55" y="218" text-anchor="middle" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">10:00</text>
+            <text x="162" y="218" text-anchor="middle" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">03:00</text>
+            <text x="242" y="218" text-anchor="middle" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">06:00</text>
+            <text x="430" y="218" text-anchor="middle" class="fill-light-on-surface-muted dark:fill-dark-on-surface-muted text-label-sm font-label tabular-nums">10:00 IST</text>
+          </svg>
+        </div>
+
+        <div id="trendTableContainer" hidden class="w-full overflow-x-auto border border-light-border dark:border-dark-border rounded-md">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-muted dark:bg-dark-muted border-b border-light-border dark:border-dark-border">
+              <tr>
+                <th scope="col" class="px-md py-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Time (IST)</th>
+                <th scope="col" class="px-md py-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">AQI</th>
+                <th scope="col" class="px-md py-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-border dark:divide-dark-border font-body text-body-sm tabular-nums">
+              <tr><td class="px-md py-xs">10:00 IST</td><td class="px-md py-xs">234</td><td class="px-md py-xs">Observed</td></tr>
+              <tr><td class="px-md py-xs">08:00 IST</td><td class="px-md py-xs">228</td><td class="px-md py-xs">Observed</td></tr>
+              <tr><td class="px-md py-xs">04:00 IST</td><td class="px-md py-xs">—</td><td class="px-md py-xs">Unavailable</td></tr>
+              <tr><td class="px-md py-xs">02:00 IST</td><td class="px-md py-xs">174</td><td class="px-md py-xs">Observed</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+    }
+    const trendBtn = document.getElementById('toggleTrendTable');
+    const chartEl = document.getElementById('trendChartContainer');
+    const tableEl = document.getElementById('trendTableContainer');
+    if (trendBtn && chartEl && tableEl) {
+      trendBtn.addEventListener('click', () => {
+        const showTable = tableEl.hidden;
+        tableEl.hidden = !showTable;
+        chartEl.hidden = showTable;
+      });
+    }
+  </script>
+
+
+</body></html>

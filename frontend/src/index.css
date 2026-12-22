@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Indian National AQI 6-Band + Unavailable Tokens */
+  --color-aqi-good: #18864B;
+  --color-on-aqi-good: #FFFFFF;
+  --color-aqi-satisfactory: #92C957;
+  --color-on-aqi-satisfactory: #102C35;
+  --color-aqi-moderate: #F0D14F;
+  --color-on-aqi-moderate: #102C35;
+  --color-aqi-poor: #EA8C36;
+  --color-on-aqi-poor: #102C35;
+  --color-aqi-very-poor: #C33E35;
+  --color-on-aqi-very-poor: #FFFFFF;
+  --color-aqi-severe: #762B38;
+  --color-on-aqi-severe: #FFFFFF;
+  --color-aqi-unavailable: #B7C2C6;
+  --color-on-aqi-unavailable: #102C35;
+
+  /* Light Theme Tokens */
+  --color-light-canvas: #F3F6F7;
+  --color-light-surface: #FFFFFF;
+  --color-light-muted: #E9F0F0;
+  --color-light-on-surface: #102C35;
+  --color-light-on-surface-muted: #48626C;
+  --color-light-border: #CFDBDE;
+  --color-light-primary: #006B61;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-tint: #E8F3F0;
+  --color-light-on-primary-tint: #005048;
+  --color-light-amber: #EA8C36;
+  --color-light-amber-tint: #FFEDE3;
+  --color-light-on-amber-tint: #6E3900;
+  --color-light-blue: #0284C7;
+  --color-light-blue-tint: #E7F2FF;
+  --color-light-on-blue-tint: #004B73;
+  --color-light-coral: #C33E35;
+  --color-light-coral-tint: #FFEDEA;
+  --color-light-on-coral-tint: #8D1514;
+  --color-light-demo: #6540A2;
+  --color-light-on-demo: #FFFFFF;
+  --color-light-demo-tint: #F7EDFF;
+  --color-light-on-demo-tint: #3F147B;
+
+  /* Dark Theme Tokens */
+  --color-dark-canvas: #0D1317;
+  --color-dark-surface: #151E24;
+  --color-dark-muted: #1E2B33;
+  --color-dark-on-surface: #EDF4F7;
+  --color-dark-on-surface-muted: #94B0BB;
+  --color-dark-border: #2A3B45;
+  --color-dark-primary: #2DD4BF;
+  --color-dark-on-primary: #00201C;
+  --color-dark-primary-tint: #003732;
+  --color-dark-on-primary-tint: #83D5C9;
+  --color-dark-amber: #F4943D;
+  --color-dark-amber-tint: #2F1500;
+  --color-dark-on-amber-tint: #FFB77E;
+  --color-dark-blue: #38BDF8;
+  --color-dark-blue-tint: #003351;
+  --color-dark-on-blue-tint: #93CCFF;
+  --color-dark-coral: #F36154;
+  --color-dark-coral-tint: #410002;
+  --color-dark-on-coral-tint: #FFB4AB;
+  --color-dark-demo: #A78BFA;
+  --color-dark-on-demo: #270058;
+  --color-dark-demo-tint: #3F147B;
+  --color-dark-on-demo-tint: #ECDCFF;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-headline: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    font-size: 14px;
+    scroll-behavior: smooth;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    outline-color: var(--color-light-primary);
+  }
+
+  .dark button,
+  .dark a,
+  .dark select,
+  .dark input {
+    outline-color: var(--color-dark-primary);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark select:focus-visible,
+  .dark input:focus-visible {
+    outline: 2px solid var(--color-dark-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
