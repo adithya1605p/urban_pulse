@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -31,13 +30,15 @@ func main() {
 
 func run(ctx context.Context, args []string, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: collector-cli <collect|watch|reconcile|discover|noise|verify> [flags]")
+		return errors.New("usage: collector-cli <collect|watch|reconcile|discover|network|noise|verify> [flags]")
 	}
 	switch args[0] {
 	case "collect", "watch", "reconcile", "noise":
 		return collect(ctx, args[0], args[1:], out)
 	case "discover":
 		return discover(ctx, args[1:], out)
+	case "network":
+		return network(ctx, args[1:], out)
 	case "verify":
 		if len(args) != 2 {
 			return errors.New("usage: collector-cli verify <archive.json.gz>")
@@ -190,17 +191,10 @@ func discover(ctx context.Context, args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	encoded, err := json.MarshalIndent(metadata, "", "  ")
-	if err != nil {
-		return err
-	}
 	base := fmt.Sprintf("%d-%s", *location, time.Now().UTC().Format("20060102T150405.000000000Z"))
-	path, created, err := archive.Write(*output, "metadata/openaq/"+base+".json", encoded)
+	path, err := saveReview(*output, "metadata/openaq/"+base+".json", metadata)
 	if err != nil {
 		return err
-	}
-	if !created {
-		return errors.New("metadata file already exists")
 	}
 	_, err = fmt.Fprintf(out, "Saved metadata for catalogue review at %s\n", path)
 	if err != nil || !*draft {
@@ -210,16 +204,9 @@ func discover(ctx context.Context, args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	encoded, err = json.MarshalIndent(review, "", "  ")
+	path, err = saveReview(*output, "review/"+base+".draft.json", review)
 	if err != nil {
 		return err
-	}
-	path, created, err = archive.Write(*output, "review/"+base+".draft.json", encoded)
-	if err != nil {
-		return err
-	}
-	if !created {
-		return errors.New("draft already exists")
 	}
 	_, err = fmt.Fprintf(out, "Draft with %d sensors at %s\nAll sensors disabled. Review metadata, permissions, reference instruments and start time before collection.\n", len(review.Sensors), path)
 	return err

@@ -124,6 +124,9 @@ func (c *Client) Discover(ctx context.Context, locationID int64) (LocationMetada
 		return LocationMetadata{}, fmt.Errorf("OpenAQ location metadata unavailable (%s)", response.ErrorCode)
 	}
 	result := LocationMetadata{LocationID: locationID, Location: json.RawMessage(*response.Body)}
+	if err := wait(ctx, 2*time.Second); err != nil {
+		return LocationMetadata{}, err
+	}
 	const limit = 100
 	for page := 1; page <= 5; page++ {
 		query := url.Values{"page": {strconv.Itoa(page)}, "limit": {strconv.Itoa(limit)}}
