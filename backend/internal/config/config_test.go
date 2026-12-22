@@ -16,6 +16,8 @@ func clearEnv(t *testing.T) {
 		"APP_ORIGIN",
 		"LOG_LEVEL",
 		"LOCAL_CATALOG_PATH",
+		"LIVE_CATALOG_PATH",
+		"TELEMETRY_TABLE",
 	}
 
 	for _, key := range keys {

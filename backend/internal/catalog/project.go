@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"time"
 
@@ -35,9 +36,20 @@ type ProjectStation struct {
 }
 
 type Reference struct {
-	SensorID              string  `json:"sensorId"`
-	StaleAfterSeconds     int     `json:"staleAfterSeconds"`
-	MinimumWindowCoverage float64 `json:"minimumWindowCoverage"`
+	SensorID              string      `json:"sensorId"`
+	StaleAfterSeconds     int         `json:"staleAfterSeconds"`
+	MinimumWindowCoverage float64     `json:"minimumWindowCoverage"`
+	Hourly                *HourPolicy `json:"hourly"`
+}
+
+type HourPolicy struct {
+	Version                  string  `json:"version"`
+	AllowedIntervalsSeconds  []int   `json:"allowedIntervalsSeconds"`
+	MinimumCoverage          float64 `json:"minimumCoverage"`
+	NativeIntervalVerified   bool    `json:"nativeIntervalVerified"`
+	ProviderCoverageVerified bool    `json:"providerCoverageVerified"`
+	WindDirectionVerified    bool    `json:"windDirectionVerified"`
+	MinDirectionResultant    float64 `json:"minDirectionResultant"`
 }
 
 type projectDocument struct {
@@ -94,11 +106,37 @@ func LoadProject(source io.Reader) (*Project, error) {
 				reference.MinimumWindowCoverage <= 0 || reference.MinimumWindowCoverage > 1 {
 				return nil, fmt.Errorf("%w: invalid reference for %s/%s", ErrInvalidCatalog, station.ID, metric)
 			}
+			if config := reference.Hourly; config != nil && !config.valid(metric) {
+				return nil, fmt.Errorf("%w: invalid hourly policy for %s/%s", ErrInvalidCatalog, station.ID, metric)
+			}
 		}
 	}
 	return &Project{
 		Snapshot: snapshot, T0: t0, BoundaryVersion: input.BoundaryVersion, Stations: input.Stations,
 	}, nil
+}
+
+func LoadProjectFile(path string) (*Project, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return LoadProject(file)
+}
+
+func (p HourPolicy) valid(metric domain.Metric) bool {
+	if strings.TrimSpace(p.Version) == "" || p.MinimumCoverage <= 0 || p.MinimumCoverage > 1 ||
+		len(p.AllowedIntervalsSeconds) == 0 || (!p.NativeIntervalVerified && !p.ProviderCoverageVerified) {
+		return false
+	}
+	for _, seconds := range p.AllowedIntervalsSeconds {
+		if seconds < 1 || seconds > 3600 {
+			return false
+		}
+	}
+	return !p.WindDirectionVerified || (metric == domain.MetricWindDirection &&
+		p.MinDirectionResultant > 0 && p.MinDirectionResultant <= 1)
 }
 
 func validateProjectStation(station ProjectStation, boundaryVersion string) error {

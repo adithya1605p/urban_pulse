@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/catalog"
+	"github.com/adithya1605p/urban_pulse/internal/clock"
 	"github.com/adithya1605p/urban_pulse/internal/domain"
 	"github.com/adithya1605p/urban_pulse/internal/ingestion"
 	"github.com/adithya1605p/urban_pulse/internal/ports"
@@ -77,6 +78,12 @@ func (p *LiveArchiveProcessor) Process(
 	}
 
 	policy.Now = p.now().UTC()
+	if policy.Cutoff.IsZero() {
+		policy.Cutoff, err = clock.ParseUTC(decoded.Batch.ScheduledAt)
+		if err != nil {
+			return ArchiveResult{}, ingestion.ErrInvalidTime
+		}
+	}
 
 	batch, err := ingestion.NewLiveBatch(
 		decoded.Batch,

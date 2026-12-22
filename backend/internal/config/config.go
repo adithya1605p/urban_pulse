@@ -16,6 +16,8 @@ type Config struct {
 	AppOrigin        string
 	LogLevel         slog.Level
 	LocalCatalogPath string
+	CloudCatalogPath string
+	TelemetryTable   string
 }
 
 func Load() (Config, error) {
@@ -37,6 +39,11 @@ func Load() (Config, error) {
 		}
 		cfg.HTTPAddr = os.Getenv("HTTP_ADDR")
 		cfg.AppOrigin = os.Getenv("APP_ORIGIN")
+		cfg.CloudCatalogPath = os.Getenv("LIVE_CATALOG_PATH")
+		cfg.TelemetryTable = os.Getenv("TELEMETRY_TABLE")
+		if (cfg.CloudCatalogPath == "") != (cfg.TelemetryTable == "") {
+			return Config{}, fmt.Errorf("LIVE_CATALOG_PATH and TELEMETRY_TABLE must be configured together")
+		}
 
 	default:
 		return Config{}, fmt.Errorf("invalid APP_ENV: %q", cfg.AppEnv)

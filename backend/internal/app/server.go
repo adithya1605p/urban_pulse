@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/adapter/memory"
@@ -25,9 +24,12 @@ func RunAPI(
 ) error {
 
 	healthService := health.NewService(nil)
-	publicService, err := publicQueryService(cfg)
+	publicService, check, err := configurePublicQuery(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("initialize public catalog: %w", err)
+	}
+	if check != nil {
+		healthService = health.NewService(check)
 	}
 
 	router := httptransport.NewRouter(
@@ -115,12 +117,7 @@ func publicQueryService(cfg config.Config) (*query.Service, error) {
 	if cfg.LocalCatalogPath == "" {
 		return query.NewSeedService(nil, time.Now)
 	}
-	file, err := os.Open(cfg.LocalCatalogPath)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
-	project, err := catalog.LoadProject(file)
+	project, err := catalog.LoadProjectFile(cfg.LocalCatalogPath)
 	if err != nil {
 		return nil, err
 	}
