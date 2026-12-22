@@ -258,7 +258,7 @@ function main() {
   webBuildEnv.NODE_ENV = 'production';
   run('bun', ['install', '--frozen-lockfile', '--ignore-scripts'], { cwd: frontend });
   run('bun', ['run', 'lint'], { cwd: frontend });
-  run('bun', ['test', 'server'], { cwd: frontend });
+  run('bun', ['run', 'test'], { cwd: frontend });
   run('bun', ['run', 'build'], { cwd: frontend, env: webBuildEnv });
   assertKeyAbsent(path.join(frontend, 'dist'));
   fs.cpSync(path.join(frontend, 'dist'), path.join(webDir, 'dist'), { recursive: true });

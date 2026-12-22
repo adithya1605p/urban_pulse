@@ -11,7 +11,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "start": "bun server/index.ts",
-    "test": "bun test server"
+    "test": "bun test server src"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

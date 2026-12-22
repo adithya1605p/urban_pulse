@@ -6,6 +6,8 @@ import {
   type PublicMetric, type PublicWindow, type Station,
 } from '../api/public';
 import { usePublicQuery } from '../api/usePublicQuery';
+import { useSession } from '../api/useSession';
+import { AccountControl, roleLabel } from '../components/AccountControl';
 
 const panel = 'rounded-2xl border border-light-border bg-light-surface p-5 dark:border-dark-border dark:bg-dark-surface';
 const muted = 'text-light-on-surface-muted dark:text-dark-on-surface-muted';
@@ -60,6 +62,7 @@ export default function PublicObservatory() {
   const [windowSize, setWindowSize] = useState<PublicWindow>('1h');
   const [selected, setSelected] = useState('');
   const [compare, setCompare] = useState<string[]>([]);
+  const session = useSession();
 
   useEffect(() => {
     const readRoute = () => setRoute(currentRoute());
@@ -100,11 +103,21 @@ export default function PublicObservatory() {
               </a>
             ))}
           </nav>
-          <button type="button" className={control} onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" className={control} onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <AccountControl state={session.state} onSignIn={session.signIn} onSignOut={session.signOut} />
+          </div>
         </div>
       </header>
+      {session.state.status === 'signedIn' && (
+        <p className="border-b border-light-border bg-light-primary-tint px-4 py-2 text-center text-light-on-primary-tint dark:border-dark-border dark:bg-dark-primary-tint dark:text-dark-on-primary-tint">
+          Signed in as {session.state.user.username} ({roleLabel[session.state.user.role]}
+          {session.state.user.assignedWardId ? `, ward ${session.state.user.assignedWardId}` : ''}).
+          Operator tools are not part of this release yet; you see the same public data as everyone else.
+        </p>
+      )}
       <main className="mx-auto grid max-w-7xl gap-5 px-4 py-6 md:px-6">
         <h1 className="font-headline text-2xl font-bold md:text-3xl">{route === 'methodology' ? 'Methodology' :
           route === 'compare' ? 'Compare station readings' : 'Hyderabad Environmental Monitor'}</h1>
