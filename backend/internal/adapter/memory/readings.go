@@ -23,6 +23,7 @@ type ReadingStore struct {
 
 	readings map[string]*readingRecord
 	dirty    map[domain.DirtyHour]uint64
+	hours    map[domain.DirtyHour]domain.HourBucket
 
 	sequence        uint64
 	maxDirtyWindows int
@@ -41,6 +42,7 @@ func NewReadingStore(
 	return &ReadingStore{
 		readings:        make(map[string]*readingRecord),
 		dirty:           make(map[domain.DirtyHour]uint64),
+		hours:           make(map[domain.DirtyHour]domain.HourBucket),
 		maxDirtyWindows: maxDirtyWindows,
 	}, nil
 }
