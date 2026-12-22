@@ -150,8 +150,11 @@ export default function PublicObservatory() {
             ) : !data ? <p role="status">Loading station data…</p> : (
               <>
                 <section className={panel} aria-label="Collection coverage">
-                  <p><strong>{data.coverage.seedStationCount}</strong> reference stations · <strong>{data.coverage.enabledStationCount ?? 'Unknown'}</strong> enabled</p>
-                  <p className={muted}>{data.coverage.t0 ? `LIVE collection started ${formatTime(data.coverage.t0)}` : 'LIVE start time is pending'}</p>
+                  <p><strong>{data.coverage.seedStationCount}</strong> reference stations · {data.coverage.enabledStationCount === null
+                    ? 'Sensor verification pending'
+                    : <><strong>{data.coverage.enabledStationCount}</strong> enabled</>}</p>
+                  <p className={muted}>{data.coverage.t0 ? `LIVE start time: ${formatTime(data.coverage.t0)}`
+                    : 'The map shows reference locations. Live readings will appear after sensor verification and collection begin.'}</p>
                   {windowStart && windowEnd && <p className={muted}>{formatTime(windowStart)} to {formatTime(windowEnd)}</p>}
                 </section>
                 {(route === 'overview' || route === 'map') && <StationPlot stations={stations} selected={selected} onSelect={setSelected} />}
