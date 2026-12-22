@@ -173,6 +173,7 @@ func sourceAccessError(b batch.Batch) error {
 
 func discover(ctx context.Context, args []string, out io.Writer) error {
 	flags := flag.NewFlagSet("discover", flag.ContinueOnError)
+	draft := flags.Bool("draft", false, "also write a disabled catalog for review")
 	output := flags.String("output", "out", "local metadata directory")
 	location := flags.Int64("location", 0, "OpenAQ location ID from the seed registry")
 	if err := flags.Parse(args); err != nil {
@@ -193,12 +194,34 @@ func discover(ctx context.Context, args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	name := fmt.Sprintf("metadata/openaq/%d-%s.json", *location, time.Now().UTC().Format("20060102T150405.000000000Z"))
-	path, _, err := archive.Write(*output, name, encoded)
+	base := fmt.Sprintf("%d-%s", *location, time.Now().UTC().Format("20060102T150405.000000000Z"))
+	path, created, err := archive.Write(*output, "metadata/openaq/"+base+".json", encoded)
 	if err != nil {
 		return err
 	}
+	if !created {
+		return errors.New("metadata file already exists")
+	}
 	_, err = fmt.Fprintf(out, "Saved metadata for catalogue review at %s\n", path)
+	if err != nil || !*draft {
+		return err
+	}
+	review, err := inventory.NewDraft(metadata.LocationID, metadata.Location, metadata.SensorPages)
+	if err != nil {
+		return err
+	}
+	encoded, err = json.MarshalIndent(review, "", "  ")
+	if err != nil {
+		return err
+	}
+	path, created, err = archive.Write(*output, "review/"+base+".draft.json", encoded)
+	if err != nil {
+		return err
+	}
+	if !created {
+		return errors.New("draft already exists")
+	}
+	_, err = fmt.Fprintf(out, "Draft with %d sensors at %s\nAll sensors disabled. Review metadata, permissions, reference instruments and start time before collection.\n", len(review.Sensors), path)
 	return err
 }
 
