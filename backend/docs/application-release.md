@@ -14,6 +14,8 @@ Use `arm64` when both targets use Graviton. For mixed EC2 and Lambda architectur
 
 ## Shared catalog
 
+The [data ingestion component](../../ingestion/README.md) uses this same catalog and can verify local producer archives against the processor before AWS staging.
+
 Install the same reviewed, immutable JSON file on the API instance and in the Lambda package or an approved layer. `LIVE_CATALOG_PATH` points to its path on each runtime. Validate the file with `urbanpulse-admin validate-catalog <path>`. Keep the catalog version and `T0` equal to the collector settings. Catalog updates that remove a reference sensor need an empty dirty queue before the worker changes to the new version.
 
 Use the shape in the [catalog handoff](backend-catalog-and-cloud-handoff.md#test-the-inventory-path) and add a reviewed `hourly` object to each processor reference. Example for a fictional one-hour instrument whose provider omits coverage.
