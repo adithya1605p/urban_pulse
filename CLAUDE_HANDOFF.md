@@ -168,6 +168,7 @@ The user approved continuing with local integration. Before AWS activation, the 
 - Serves the resulting hourly data through the public API.
 - Ignores `raw/simulated/` completely.
 - Uses an in-memory store and loses readings when the API stops.
+- Remembers a rejected archive by size and modification time, logs it once, and retries it only after the file changes. Covered by `backend/internal/app/local_ingestion_test.go`.
 
 The root launcher injects `LOCAL_INGESTION_DIR=ingestion/out` when it starts the API with a catalog.
 
@@ -185,7 +186,10 @@ LOG_LEVEL=info
 VITE_ENABLE_PROTOTYPE=false
 OPENAQ_API_KEY=
 LIVE_CATALOG_PATH=
+LOCAL_AUTH_ACCOUNTS_PATH=
 ```
+
+Local sign-in is optional. Set `LOCAL_AUTH_ACCOUNTS_PATH=.local/accounts.json`, then create an account with `node scripts/local.mjs account <username> ADMIN`. The password prompt hides input, and the file stores Argon2id hashes only. `WARD_OPERATOR` accounts need a reviewed catalog in which the ward is the verified mapping of a station. No ward is verified yet, so only `ADMIN` accounts can be created today. Never commit the accounts file or put credentials in fixtures.
 
 The current local `.env` has `LIVE_CATALOG_PATH=.local/hyderabad-v1.json`. The key is set privately. Do not replace this with a seed registry, test fixture, or disabled draft.
 
@@ -229,7 +233,16 @@ node scripts/local.mjs collect
 - Mobile browser smoke passed.
 - All 13 public metric selectors returned 14 station projections.
 - TV Display hash route returns an unavailable page.
-- Login, session, workspace and admin health probes returned 404 because those routes do not exist yet.
+- Workspace and admin health probes still return 404 because those routes do not exist yet.
+- Auth slice, 2026-12-22, on Linux with Go 1.27.5 and Bun 1.3.14. Backend `go test -race ./...` and `go vet ./...` passed. A built API with a seeded local admin returned:
+  - a generic 401 for a wrong password
+  - 200 with the `env_session_local` cookie (`HttpOnly`, `SameSite=Lax`, `Max-Age=28800`) and a SessionUser carrying `csrfToken` on success
+  - 403 for logout without the CSRF token
+  - 204 for logout with it
+  - 401 from `/auth/me` after logout
+  - 200 from public stations throughout
+
+  The API log contained no password or hash.
 - Fictional producer-to-processor verification passed with `inserted=1 duplicates=0 rejected=0 skipped=0`.
 - Linux amd64 artifacts were rebuilt in `release/92ad644/`.
 
@@ -267,6 +280,26 @@ The design requires:
 - Secure CLI account seeding without printing passwords
 
 Do not use the current role picker as authority. Do not add demo credentials to source or fixtures. The intended durable store is the approved auth DynamoDB table, with an in-memory adapter acceptable only for local tests.
+
+Status on 2026-12-22. These are implemented and tested:
+
+- `internal/domain/account.go`: roles, the ward-scope invariant and username normalization
+- `ports.AuthStore`: the durable port, documented against the agreed auth table keys
+- the memory adapter
+- `internal/auth`: Argon2id at the OWASP minimum, opaque digest-stored sessions, rotation, `authVersion` and active-account checks on every request, generic failures, per-account and per-client rate limits with `Retry-After`, and bounded hashing concurrency
+- `internal/accounts`: verified-ward-only creation, with an audit record for each account
+- `POST /auth/login`, `GET /auth/me` and `POST /auth/logout`, with exact-Origin and `X-CSRF-Token` checks
+- the reusable `requireSession` and `requireMutation` guards
+- `adminctl seed` and the local accounts file
+- the OpenAPI `0.3.0-proposed` auth section
+
+Still open:
+
+- A DynamoDB `AuthStore` adapter against `urbanpulse-dev-auth`, with strongly consistent reads, a username reservation transaction and TTL on sessions and rate counters, plus `APP_ENV=dev` wiring. Dev deliberately answers 503 until then, with no memory fallback.
+- An `adminctl seed` target for that table.
+- Admin account routes.
+- Replacing the frontend role picker with server-backed sign-in. Keep `csrfToken` in memory only and clear private query caches on logout.
+- Agreeing the proposed 8 hour session, 15 to 128 byte password policy and rate-limit values with the team.
 
 ### 3. Implement ward data and workspace routes
 
@@ -344,7 +377,7 @@ Keep scheduler activation disabled until one real post-T0 archive passes the com
 2. Run `node scripts/local.mjs check` without printing `.env`.
 3. Wait for the next eligible completed tick, then run `node scripts/local.mjs collect`.
 4. Confirm the local API consumes the archive and that `/api/v1/public/stations/{id}/readings` contains a genuine observed period.
-5. Add a regression test for the local archive watcher.
-6. Begin the authentication vertical slice with an in-memory test adapter and the agreed durable auth port. Keep public API behavior unchanged.
+5. Done: local archive watcher regression test, plus the fix that stops retrying unchanged rejected archives.
+6. Done locally: authentication vertical slice (see section 2). Next, add the DynamoDB auth adapter and the frontend sign-in integration.
 7. Update this handoff and the integration audit whenever a cross-team contract changes.
 

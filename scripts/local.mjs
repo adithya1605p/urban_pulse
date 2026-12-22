@@ -12,7 +12,7 @@ const command = process.argv[2] ?? 'check';
 function run(component, binary, args, settings = {}, capture = false) {
   const env = { ...process.env };
   // Ignore stale PowerShell values, including paths copied from examples.
-  for (const key of ['OPENAQ_API_KEY', 'LIVE_CATALOG_PATH', 'LOCAL_CATALOG_PATH', 'TEST_COLLECTOR_OUTPUT_DIR']) {
+  for (const key of ['OPENAQ_API_KEY', 'LIVE_CATALOG_PATH', 'LOCAL_CATALOG_PATH', 'LOCAL_AUTH_ACCOUNTS_PATH', 'TEST_COLLECTOR_OUTPUT_DIR']) {
     delete env[key];
   }
   const result = spawnSync(binary, args, {
@@ -50,12 +50,17 @@ function main() {
   if (command === 'offline') return offline();
   if (!existsSync(file)) throw new Error('Create the root .env with Copy-Item .env.example .env');
   const { APP_ENV, HTTP_ADDR, APP_ORIGIN, LOG_LEVEL, VITE_ENABLE_PROTOTYPE,
-    OPENAQ_API_KEY, LIVE_CATALOG_PATH } = parseEnv(readFileSync(file, 'utf8'));
+    OPENAQ_API_KEY, LIVE_CATALOG_PATH, LOCAL_AUTH_ACCOUNTS_PATH } = parseEnv(readFileSync(file, 'utf8'));
   if (APP_ENV !== 'local' || !/^127\.0\.0\.1:\d+$/.test(HTTP_ADDR) ||
       !/^http:\/\/127\.0\.0\.1:\d+$/.test(APP_ORIGIN)) {
     throw new Error('Use the local loopback settings from .env.example.');
   }
   const catalog = LIVE_CATALOG_PATH ? resolve(root, LIVE_CATALOG_PATH) : '';
+  // Hashed local accounts stay inside the Git-ignored .local/ directory.
+  const accounts = LOCAL_AUTH_ACCOUNTS_PATH ? resolve(root, LOCAL_AUTH_ACCOUNTS_PATH) : '';
+  if (accounts && !accounts.startsWith(join(root, '.local') + (process.platform === 'win32' ? '\\' : '/'))) {
+    throw new Error('LOCAL_AUTH_ACCOUNTS_PATH must be inside the .local folder.');
+  }
   function requireKey() {
     if (!OPENAQ_API_KEY) throw new Error('Add OPENAQ_API_KEY to the root .env privately. No catalog needed for discovery.');
   }
@@ -82,7 +87,19 @@ function main() {
       return run('backend', 'go', ['run', './cmd/api'], {
         APP_ENV, HTTP_ADDR, APP_ORIGIN, LOG_LEVEL: LOG_LEVEL || 'info', LOCAL_CATALOG_PATH: catalog,
         LOCAL_INGESTION_DIR: catalog ? join(root, 'ingestion/out') : '',
+        LOCAL_AUTH_ACCOUNTS_PATH: accounts,
       });
+    case 'account': {
+      // Creates one local account; the password prompt hides input.
+      const [username, role, ward] = process.argv.slice(3);
+      if (!accounts) throw new Error('Set LOCAL_AUTH_ACCOUNTS_PATH=.local/accounts.json in the root .env first.');
+      if (!username || !['ADMIN', 'WARD_OPERATOR'].includes(role)) {
+        throw new Error('Usage: node scripts/local.mjs account <username> ADMIN | <username> WARD_OPERATOR <verifiedWardId>');
+      }
+      const wardArgs = role === 'WARD_OPERATOR' ? ['--ward', ward ?? '', '--catalog', catalog] : [];
+      if (role === 'WARD_OPERATOR' && !catalog) throw new Error('WARD_OPERATOR accounts need a reviewed LIVE_CATALOG_PATH with verified wards.');
+      return run('backend', 'go', ['run', './cmd/adminctl', 'seed', '--accounts', accounts, '--username', username, '--role', role, ...wardArgs]);
+    }
     case 'web':
       return run('frontend', 'bun', ['run', 'vite', '--host', '127.0.0.1', '--strictPort', '--port', APP_ORIGIN.split(':').at(-1)], {
         URBANPULSE_API_TARGET: 'http://' + HTTP_ADDR,

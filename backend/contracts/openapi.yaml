@@ -1,16 +1,74 @@
 openapi: 3.1.0
 info:
-  title: UrbanPulse public API
-  version: 0.2.0-proposed
+  title: UrbanPulse API
+  version: 0.3.0-proposed
   description: >-
     Proposed first public-query contract. The DTO names and null semantics are
     implemented locally but remain subject to frontend and data-owner sign-off.
     LIVE data is returned only when an approved canonical reading or derived
     hourly bucket exists. Seed stations may be returned with pending status.
+    Session routes are implemented for local sign-in; the durable auth store
+    for APP_ENV=dev is pending, and those routes answer 503 there until then.
 servers:
   - url: /api/v1
 security: []
 paths:
+  /auth/login:
+    post:
+      summary: Sign in with a seeded account
+      description: >-
+        Requires the exact application Origin (login CSRF protection) and a
+        strict JSON body. Every credential failure is the same generic 401.
+        Success sets the opaque session cookie (production name
+        __Host-env_session; local development uses env_session_local) with
+        Path=/, HttpOnly, Secure, SameSite=Lax, no Domain, and an absolute
+        8 hour lifetime. Any previous session presented is revoked.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/me:
+    get:
+      summary: Current session user and CSRF token
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Active session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/logout:
+    post:
+      summary: Revoke the current session and clear the cookie
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/CSRFToken'
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /public/stations:
     get:
       operationId: listPublicStations
@@ -99,7 +157,25 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-env_session
+      description: Opaque session token; stored server-side only as a SHA-256 digest.
   parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Must equal the configured application origin exactly.
+      schema: { type: string }
+    CSRFToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: The csrfToken from login or /auth/me, kept in memory by the client.
+      schema: { type: string }
     Dataset:
       name: dataset
       in: query
@@ -117,6 +193,23 @@ components:
       in: query
       schema: { type: string, enum: [1h, 6h, 24h, 7d], default: 1h }
   responses:
+    Unauthenticated:
+      description: Invalid credentials or missing, expired or revoked session (generic)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Origin or CSRF check failed, or the role is not permitted
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Too many failed sign-in attempts
+      headers:
+        Retry-After: { schema: { type: integer, minimum: 1 } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     BadRequest:
       description: Invalid or incompatible query
       content:
@@ -133,6 +226,25 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
   schemas:
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1 }
+        password: { type: string, minLength: 1 }
+    SessionUser:
+      type: object
+      additionalProperties: false
+      required: [id, username, role, assignedWardId, csrfToken]
+      properties:
+        id: { type: string, description: Opaque user ID }
+        username: { type: string }
+        role: { type: string, enum: [WARD_OPERATOR, ADMIN] }
+        assignedWardId:
+          type: [string, 'null']
+          description: Verified ward for WARD_OPERATOR; null for ADMIN.
+        csrfToken: { type: string, description: Agreed extension; memory-only on the client. }
     LiveRawMetric:
       type: string
       enum: [pm25, pm10, co, 'no', no2, nox, o3, so2, temperature, humidity, wind_speed, wind_direction]

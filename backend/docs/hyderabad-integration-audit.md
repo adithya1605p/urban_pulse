@@ -4,13 +4,13 @@ Reviewed 22 December 2026 on `feat/data-ingestion`. Scope is the Hyderabad regio
 
 ## What works today
 
-The [local launcher](../../README.md) starts a public Go API and React UI. The production entry in [main.tsx](../../frontend/src/main.tsx) loads the public observatory. Local design mode uses a role picker and simulated actions. Nobody can sign in to a real administrator or ward account in this revision.
+The [local launcher](../../README.md) starts a public Go API and React UI. The production entry in [main.tsx](../../frontend/src/main.tsx) loads the public observatory. Local design mode uses a role picker and simulated actions. Local sign-in works for accounts seeded with `adminctl seed`. No durable cloud account store exists yet, and the frontend still uses the role picker.
 
 | Area | Observed status | What remains |
 |---|---|---|
 | Browser | Tested navigation, station selection, hourly history and comparison on a phone viewport. Twelve sensor metrics plus AQI are selectable. | AQI remains unavailable pending approved method and eligible data. The coordinate plot still needs a geographic basemap, approved ward layers and accessible fallbacks. |
 | Public API | [Router](../internal/transport/http/router.go) exposes stations, overview and station readings. Overview supports common windows. | Add ward list, detail and boundaries, dedicated comparison and genuine public advisories. The current comparison filters overview rows. |
-| Authentication | Local probes returned 404 for POST login, GET session, workspace summary and admin health. [Admin CLI](../cmd/adminctl/main.go) validates catalogs and archives only. | Implement accounts, sessions, provisioning, scoped workspaces, admin functions and audit. |
+| Authentication | [Login, me and logout](../internal/transport/http/auth.go) work locally against a hashed accounts file created by `adminctl seed`. They use Argon2id, digest-stored opaque sessions, Origin and CSRF checks, generic failures and rate limits. Workspace and admin routes still return 404. | Add the DynamoDB auth adapter and dev wiring (dev answers 503 until then), admin account routes, scoped workspaces, and frontend sign-in in place of the role picker. |
 | Source | Authenticated metadata retrieved for every seed location. Collector writes local files. | Review source permissions, instruments, sample intervals, reference policies and T0. Run an approved measurement sweep. |
 | Processing | LIVE archive validation, deduplication, revisions and hourly processing exist. The local producer-to-consumer test inserted one fictional record with zero rejections. | Connect local ingestion and API to the same store for dashboard tests. Verify S3 to SQS to Lambda to DynamoDB to browser in staging. |
 | Alerts | No real incident evaluation, routing ledger or SNS publish call. No email was sent. | Implement rules, scoped incidents, acknowledgment, durable publication state and a processor publisher. |

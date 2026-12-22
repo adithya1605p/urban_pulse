@@ -36,6 +36,7 @@ With the approved local catalog in `.env`, `node scripts/local.mjs api` watches 
 | `node scripts/local.mjs review` | Rebuilds a combined draft from the newest saved metadata for each registry location, without calling the provider. Check capture dates in the evidence file. |
 | `node scripts/local.mjs probe` | Checks recent measurements for all enabled reference sensors and writes a source preview without creating LIVE history. |
 | `node scripts/local.mjs collect` | After review and activation, validates the catalog, runs one sweep and verifies its exact LIVE output. Inspect the record, incomplete and rejection counts. |
+| `node scripts/local.mjs account <name> ADMIN` | With `LOCAL_AUTH_ACCOUNTS_PATH=.local/accounts.json`, creates a local sign-in account. The password prompt hides input, and only an Argon2id hash is stored. Restart the API to load new accounts. |
 
 A catalog tells the collector which instruments to read at each station and tells the API which sensor represents each metric. It also records the start time for the project. Leave `LIVE_CATALOG_PATH` empty while the draft is under review. Never point it at a fixture, seed list or unreviewed draft. Once approved, use the existing file's absolute path or a path relative to the root. A file under `.local/` stays out of Git.
 
