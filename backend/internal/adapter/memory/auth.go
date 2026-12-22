@@ -87,15 +87,31 @@ func (s *AuthStore) ListUsers(ctx context.Context, limit int) ([]domain.User, er
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	users := s.sortedUsers()
+	if len(users) > limit {
+		users = users[:limit]
+	}
+	for i := range users {
+		users[i].PasswordHash = ""
+	}
+	return users, nil
+}
+
+// ExportUsers returns every stored user including hashes, for persisting
+// the local accounts file. It is not part of the auth port.
+func (s *AuthStore) ExportUsers() []domain.User {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.sortedUsers()
+}
+
+func (s *AuthStore) sortedUsers() []domain.User {
 	users := make([]domain.User, 0, len(s.users))
 	for _, user := range s.users {
 		users = append(users, user)
 	}
 	sort.Slice(users, func(i, j int) bool { return users[i].ID < users[j].ID })
-	if len(users) > limit {
-		users = users[:limit]
-	}
-	return users, nil
+	return users
 }
 
 // UpdateUser replaces a stored profile. It exists for local tooling and tests

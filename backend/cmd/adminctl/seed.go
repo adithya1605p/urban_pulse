@@ -86,11 +86,7 @@ func seed(args []string, stdin io.Reader, out, errOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	users, err := store.ListUsers(ctx, 1000)
-	if err != nil {
-		return err
-	}
-	if err := localfile.SaveAccounts(*accountsPath, localfile.Accounts{Users: users, Audit: store.AuditEvents()}); err != nil {
+	if err := localfile.SaveAccounts(*accountsPath, localfile.Accounts{Users: store.ExportUsers(), Audit: store.AuditEvents()}); err != nil {
 		return err
 	}
 	wardText := "none"

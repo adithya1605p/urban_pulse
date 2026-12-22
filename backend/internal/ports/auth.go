@@ -33,7 +33,8 @@ type AuthStore interface {
 	CreateUser(ctx context.Context, user domain.User) error
 	UserByID(ctx context.Context, id string) (domain.User, error)
 	UserByUsername(ctx context.Context, normalized string) (domain.User, error)
-	// ListUsers returns at most limit users ordered by ID.
+	// ListUsers returns at most limit users ordered by ID, read from the
+	// safe USERS pointers. PasswordHash is always empty in the result.
 	ListUsers(ctx context.Context, limit int) ([]domain.User, error)
 
 	// CreateSession writes a session only if its digest is absent.

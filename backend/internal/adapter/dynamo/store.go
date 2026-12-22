@@ -143,7 +143,11 @@ func decode(data db.AttributeValue, dst any) error {
 	return errors.New("DynamoDB document is missing")
 }
 
-func get(ctx context.Context, client Client, table string, k key) (item, error) {
+type itemGetter interface {
+	GetItem(context.Context, *dynamodb.GetItemInput, ...func(*dynamodb.Options)) (*dynamodb.GetItemOutput, error)
+}
+
+func get(ctx context.Context, client itemGetter, table string, k key) (item, error) {
 	result, err := client.GetItem(ctx, &dynamodb.GetItemInput{
 		TableName: aws.String(table), Key: k.item(), ConsistentRead: aws.Bool(true),
 	})

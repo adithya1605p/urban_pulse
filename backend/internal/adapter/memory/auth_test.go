@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/adithya1605p/urban_pulse/internal/adapter/authtest"
 	"github.com/adithya1605p/urban_pulse/internal/domain"
 	"github.com/adithya1605p/urban_pulse/internal/ports"
 )
@@ -103,4 +104,8 @@ func TestAuthStoreLoginWindows(t *testing.T) {
 	if window, _ := store.LoginWindow(ctx, "account:k", authNow.Add(17*time.Minute)); window.Failures != 0 {
 		t.Fatalf("cleared window = %+v", window)
 	}
+}
+
+func TestAuthStoreContract(t *testing.T) {
+	authtest.Run(t, func(*testing.T) ports.AuthStore { return NewAuthStore() })
 }
