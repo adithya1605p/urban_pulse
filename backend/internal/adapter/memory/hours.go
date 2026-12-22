@@ -8,6 +8,7 @@ import (
 )
 
 var _ ports.HourlyRepository = (*ReadingStore)(nil)
+var _ ports.HourReader = (*ReadingStore)(nil)
 
 func (s *ReadingStore) ReadDirtyHour(
 	ctx context.Context,
@@ -148,18 +149,43 @@ func (s *ReadingStore) GetHourStatus(
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
+	return s.hourStatus(window), nil
+}
+
+func (s *ReadingStore) ReadHours(ctx context.Context, windows []domain.DirtyHour) ([]ports.HourRead, error) {
+	if len(windows) > ports.MaxHourReads {
+		return nil, ports.ErrInvalidLimit
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	results := make([]ports.HourRead, len(windows))
+	for i, window := range windows {
+		window.HourStart = window.HourStart.UTC()
+		results[i] = s.hourStatus(window)
+	}
+	return results, nil
+}
+
+func (s *ReadingStore) hourStatus(window domain.DirtyHour) ports.HourRead {
 	bucket, exists := s.hours[window]
 	_, dirty := s.dirty[window]
 	if !exists {
-		return ports.HourRead{Found: false, Dirty: dirty}, nil
+		return ports.HourRead{Dirty: dirty}
 	}
 
-	return ports.HourRead{Bucket: cloneHour(bucket), Found: true, Dirty: dirty}, nil
+	return ports.HourRead{Bucket: cloneHour(bucket), Found: true, Dirty: dirty}
 }
 
 func cloneHour(
 	bucket domain.HourBucket,
 ) domain.HourBucket {
+	if bucket.Direction != nil {
+		direction := *bucket.Direction
+		bucket.Direction = &direction
+	}
 
 	if bucket.Value != nil {
 

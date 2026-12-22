@@ -19,6 +19,18 @@ type HourRead struct {
 	Dirty  bool
 }
 
+const (
+	MaxHistoryHours     = 7 * 24
+	MaxOverviewStations = 80
+	MaxHourReads        = MaxOverviewStations * MaxHistoryHours
+)
+
+type HourReader interface {
+	// ReadHours returns one status per key in input order. The adapter reads
+	// each bucket together with its dirty state.
+	ReadHours(ctx context.Context, windows []domain.DirtyHour) ([]HourRead, error)
+}
+
 type HourlyRepository interface {
 	ListDirty(
 		ctx context.Context,

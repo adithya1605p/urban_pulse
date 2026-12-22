@@ -300,12 +300,15 @@ func CalculateHour(
 		return bucket, nil
 	}
 
-	value, valid := aggregateIntervals(
-		window.Metric,
-		accepted,
-		bucket.CoveredSeconds,
-		policy,
-	)
+	var value float64
+	var valid bool
+	if window.Metric == domain.MetricWindDirection {
+		vector := directionVector(accepted, bucket.CoveredSeconds, policy.MinDirectionResultant)
+		bucket.Direction = &vector
+		value, valid = directionAngle(vector)
+	} else {
+		value, valid = aggregateIntervals(window.Metric, accepted, bucket.CoveredSeconds)
+	}
 
 	if !valid ||
 		math.IsNaN(value) ||
@@ -388,46 +391,9 @@ func aggregateIntervals(
 	metric domain.Metric,
 	intervals []interval,
 	totalSeconds float64,
-	policy HourlyPolicy,
 ) (float64, bool) {
 
 	switch metric {
-
-	case domain.MetricWindDirection:
-
-		var x, y float64
-
-		for _, item := range intervals {
-
-			if item.value < 0 || item.value >= 360 {
-				return 0, false
-			}
-
-			angle := item.value * math.Pi / 180
-
-			weight := item.seconds / totalSeconds
-
-			x += math.Cos(angle) * weight
-			y += math.Sin(angle) * weight
-		}
-
-		if math.Hypot(x, y) <
-			policy.MinDirectionResultant {
-
-			return 0, false
-		}
-
-		direction := math.Atan2(y, x) * 180 / math.Pi
-
-		if direction < 0 {
-			direction += 360
-		}
-
-		if direction >= 360-1e-9 {
-			direction = 0
-		}
-
-		return direction, true
 
 	case domain.MetricNoise:
 
@@ -470,6 +436,34 @@ func aggregateIntervals(
 
 		return mean, true
 	}
+}
+
+func directionVector(intervals []interval, totalSeconds, minimum float64) domain.DirectionVector {
+	vector := domain.DirectionVector{MinimumResultant: minimum}
+	for _, item := range intervals {
+		if item.value < 0 || item.value >= 360 {
+			return domain.DirectionVector{MinimumResultant: minimum}
+		}
+		angle := item.value * math.Pi / 180
+		weight := item.seconds / totalSeconds
+		vector.X += math.Cos(angle) * weight
+		vector.Y += math.Sin(angle) * weight
+	}
+	return vector
+}
+
+func directionAngle(vector domain.DirectionVector) (float64, bool) {
+	if math.Hypot(vector.X, vector.Y) < vector.MinimumResultant {
+		return 0, false
+	}
+	direction := math.Atan2(vector.Y, vector.X) * 180 / math.Pi
+	if direction < 0 {
+		direction += 360
+	}
+	if direction >= 360-1e-9 {
+		direction = 0
+	}
+	return direction, true
 }
 
 func inputFingerprint(
