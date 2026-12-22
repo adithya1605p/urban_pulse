@@ -1,0 +1,131 @@
+package config
+
+import (
+	"fmt"
+	"log/slog"
+	"net"
+	"net/url"
+	"os"
+	"strconv"
+	"strings"
+)
+
+type Config struct {
+	AppEnv    string
+	HTTPAddr  string
+	AppOrigin string
+	LogLevel  slog.Level
+}
+
+func Load() (Config, error) {
+
+	cfg := Config{
+		AppEnv: envOr("APP_ENV", "local"),
+	}
+
+	switch cfg.AppEnv {
+
+	case "local":
+		cfg.HTTPAddr = envOr("HTTP_ADDR", "127.0.0.1:8080")
+		cfg.AppOrigin = envOr("APP_ORIGIN", "http://localhost:5173")
+
+	case "dev":
+		cfg.HTTPAddr = os.Getenv("HTTP_ADDR")
+		cfg.AppOrigin = os.Getenv("APP_ORIGIN")
+
+	default:
+		return Config{}, fmt.Errorf("invalid APP_ENV: %q", cfg.AppEnv)
+	}
+
+	level, err := parseLogLevel(envOr("LOG_LEVEL", "info"))
+	if err != nil {
+		return Config{}, err
+	}
+
+	cfg.LogLevel = level
+
+	if err := cfg.validate(); err != nil {
+		return Config{}, err
+	}
+
+	return cfg, nil
+}
+
+func (c Config) validate() error {
+
+	host, port, err := net.SplitHostPort(c.HTTPAddr)
+	if err != nil {
+		return fmt.Errorf("invalid HTTP_ADDR: %w", err)
+	}
+
+	portNumber, err := strconv.Atoi(port)
+	if err != nil || portNumber < 1 || portNumber > 65535 {
+		return fmt.Errorf("invalid HTTP_ADDR port: %q", port)
+	}
+
+	if c.AppEnv == "local" {
+		ip := net.ParseIP(host)
+
+		if host != "localhost" && (ip == nil || !ip.IsLoopback()) {
+			return fmt.Errorf(
+				"local environment must use a loopback address",
+			)
+		}
+	}
+
+	origin, err := url.Parse(c.AppOrigin)
+	if err != nil {
+		return fmt.Errorf("invalid APP_ORIGIN: %w", err)
+	}
+
+	if origin.Hostname() == "" ||
+		origin.User != nil ||
+		origin.Path != "" ||
+		origin.RawQuery != "" ||
+		origin.ForceQuery ||
+		origin.Fragment != "" {
+		return fmt.Errorf("APP_ORIGIN must contain only scheme and host")
+	}
+
+	if origin.Scheme != "http" && origin.Scheme != "https" {
+		return fmt.Errorf("APP_ORIGIN must use HTTP or HTTPS")
+	}
+
+	if c.AppEnv == "dev" && origin.Scheme != "https" {
+		return fmt.Errorf("dev environment requires an HTTPS APP_ORIGIN")
+	}
+
+	return nil
+}
+
+func envOr(key string, fallback string) string {
+
+	if value, exists := os.LookupEnv(key); exists {
+		return value
+	}
+
+	return fallback
+}
+
+func parseLogLevel(value string) (slog.Level, error) {
+
+	switch strings.ToLower(value) {
+
+	case "debug":
+		return slog.LevelDebug, nil
+
+	case "info":
+		return slog.LevelInfo, nil
+
+	case "warn":
+		return slog.LevelWarn, nil
+
+	case "error":
+		return slog.LevelError, nil
+
+	default:
+		return slog.LevelInfo, fmt.Errorf(
+			"invalid LOG_LEVEL: %q", value,
+		)
+	}
+}
