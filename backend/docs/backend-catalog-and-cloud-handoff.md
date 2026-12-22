@@ -1,5 +1,7 @@
 # UrbanPulse backend catalog, analytics and cloud handoff
 
+This note records the catalog and transport milestone. See [the public application release](application-release.md) for the wired DynamoDB processor, frontend integration and AWS deployment inputs.
+
 The backend can validate a versioned station and sensor catalog, apply its configured LIVE start time and reference sensors, and return readings over a common completed IST window. The Go tests exercise the public API with a fictional source batch. The S3 reader and SQS handler are implemented as reusable components and await a durable processor composition. The public API remains a local integration target.
 
 ## Backend behavior
