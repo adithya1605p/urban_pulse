@@ -1,0 +1,99 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"time"
+
+	"github.com/adithya1605p/urban_pulse/internal/config"
+	"github.com/adithya1605p/urban_pulse/internal/health"
+	httptransport "github.com/adithya1605p/urban_pulse/internal/transport/http"
+)
+
+func RunAPI(
+	ctx context.Context,
+	cfg config.Config,
+	logger *slog.Logger,
+) error {
+
+	healthService := health.NewService(nil)
+
+	router := httptransport.NewRouter(
+		logger,
+		healthService,
+	)
+
+	server := &http.Server{
+		Addr:              cfg.HTTPAddr,
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      25 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    32 * 1024,
+	}
+
+	listener, err := net.Listen("tcp", cfg.HTTPAddr)
+	if err != nil {
+		return fmt.Errorf("create HTTP listener: %w", err)
+	}
+
+	logger.Info(
+		"HTTP server started",
+		"address", listener.Addr().String(),
+	)
+
+	serverErrors := make(chan error, 1)
+
+	go func() {
+
+		serverErrors <- server.Serve(listener)
+	}()
+
+	select {
+
+	case err := <-serverErrors:
+
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			return fmt.Errorf("HTTP server: %w", err)
+		}
+
+		return nil
+
+	case <-ctx.Done():
+
+		logger.Info("HTTP server shutdown initiated")
+	}
+
+	healthService.BeginShutdown()
+
+	shutdownCtx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
+
+	defer cancel()
+
+	if err := server.Shutdown(shutdownCtx); err != nil {
+
+		_ = server.Close()
+
+		<-serverErrors
+
+		return fmt.Errorf("graceful shutdown failed: %w", err)
+	}
+
+	if err := <-serverErrors; err != nil &&
+		!errors.Is(err, http.ErrServerClosed) {
+
+		return fmt.Errorf("HTTP server shutdown: %w", err)
+	}
+
+	logger.Info("HTTP server stopped")
+
+	return nil
+}
