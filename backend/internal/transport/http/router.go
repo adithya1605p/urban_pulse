@@ -11,10 +11,29 @@ import (
 	"github.com/adithya1605p/urban_pulse/internal/query"
 )
 
+// Options holds the optional services behind the API routes. A nil field
+// keeps its routes answering 503 instead of failing open.
+type Options struct {
+	Public *query.Service
+	Auth   *AuthOptions
+}
+
 func NewRouter(
 	logger *slog.Logger,
 	healthService *health.Service,
 	publicServices ...*query.Service,
+) http.Handler {
+	var options Options
+	if len(publicServices) > 0 {
+		options.Public = publicServices[0]
+	}
+	return NewRouterWithOptions(logger, healthService, options)
+}
+
+func NewRouterWithOptions(
+	logger *slog.Logger,
+	healthService *health.Service,
+	options Options,
 ) http.Handler {
 
 	mux := http.NewServeMux()
@@ -79,10 +98,8 @@ func NewRouter(
 	mux.HandleFunc("/healthz", methodNotAllowed)
 	mux.HandleFunc("/readyz", methodNotAllowed)
 
-	var publicService *query.Service
-	if len(publicServices) > 0 {
-		publicService = publicServices[0]
-	}
+	publicService := options.Public
+	registerAuthRoutes(mux, options.Auth)
 
 	mux.HandleFunc(
 		"GET /api/v1/public/stations",
