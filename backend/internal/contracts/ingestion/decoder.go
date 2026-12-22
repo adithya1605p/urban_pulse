@@ -69,24 +69,10 @@ func NewDecoder(maxBytes int) (*Decoder, error) {
 
 func (d *Decoder) Decode(raw []byte) (Batch, error) {
 
-	if len(raw) > d.maxBytes {
-		return Batch{}, ErrBatchTooLarge
-	}
+	document, err := DecodeStrictJSON(raw, d.maxBytes)
 
-	if !utf8.Valid(raw) {
-		return Batch{}, ErrMalformedJSON
-	}
-
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
-
-	document, err := readValue(decoder, 0)
 	if err != nil {
 		return Batch{}, err
-	}
-
-	if _, err := decoder.Token(); err != io.EOF {
-		return Batch{}, ErrMalformedJSON
 	}
 
 	if err := d.schema.Validate(document); err != nil {
@@ -100,6 +86,34 @@ func (d *Decoder) Decode(raw []byte) (Batch, error) {
 	}
 
 	return batch, nil
+}
+
+func DecodeStrictJSON(
+	raw []byte,
+	maxBytes int,
+) (any, error) {
+
+	if maxBytes <= 0 || len(raw) > maxBytes {
+		return nil, ErrBatchTooLarge
+	}
+
+	if !utf8.Valid(raw) {
+		return nil, ErrMalformedJSON
+	}
+
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+
+	document, err := readValue(decoder, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := decoder.Token(); err != io.EOF {
+		return nil, ErrMalformedJSON
+	}
+
+	return document, nil
 }
 
 func readValue(
