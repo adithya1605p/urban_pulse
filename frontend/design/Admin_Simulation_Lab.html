@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanPulse — Admin Simulation Lab (DEMO)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1f78a65598f7c178===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqi-good': '#18864B',
+        'on-aqi-good': '#FFFFFF',
+        'aqi-satisfactory': '#92C957',
+        'on-aqi-satisfactory': '#102C35',
+        'aqi-moderate': '#F0D14F',
+        'on-aqi-moderate': '#102C35',
+        'aqi-poor': '#EA8C36',
+        'on-aqi-poor': '#102C35',
+        'aqi-very-poor': '#C33E35',
+        'on-aqi-very-poor': '#FFFFFF',
+        'aqi-severe': '#762B38',
+        'on-aqi-severe': '#FFFFFF',
+        'aqi-unavailable': '#B7C2C6',
+        'on-aqi-unavailable': '#102C35',
+        'light-canvas': '#F3F6F7',
+        'light-surface': '#FFFFFF',
+        'light-muted': '#E9F0F0',
+        'light-on-surface': '#102C35',
+        'light-on-surface-muted': '#48626C',
+        'light-border': '#CFDBDE',
+        'light-primary': '#006B61',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-tint': '#E8F3F0',
+        'light-on-primary-tint': '#005048',
+        'light-amber': '#EA8C36',
+        'light-amber-tint': '#FFEDE3',
+        'light-on-amber-tint': '#6E3900',
+        'light-blue': '#0284C7',
+        'light-blue-tint': '#E7F2FF',
+        'light-on-blue-tint': '#004B73',
+        'light-coral': '#C33E35',
+        'light-coral-tint': '#FFEDEA',
+        'light-on-coral-tint': '#8D1514',
+        'light-demo': '#6540A2',
+        'light-on-demo': '#FFFFFF',
+        'light-demo-tint': '#F7EDFF',
+        'light-on-demo-tint': '#3F147B',
+        'dark-canvas': '#0D1317',
+        'dark-surface': '#151E24',
+        'dark-muted': '#1E2B33',
+        'dark-on-surface': '#EDF4F7',
+        'dark-on-surface-muted': '#94B0BB',
+        'dark-border': '#2A3B45',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#00201C',
+        'dark-primary-tint': '#003732',
+        'dark-on-primary-tint': '#83D5C9',
+        'dark-amber': '#F4943D',
+        'dark-amber-tint': '#2F1500',
+        'dark-on-amber-tint': '#FFB77E',
+        'dark-blue': '#38BDF8',
+        'dark-blue-tint': '#003351',
+        'dark-on-blue-tint': '#93CCFF',
+        'dark-coral': '#F36154',
+        'dark-coral-tint': '#410002',
+        'dark-on-coral-tint': '#FFB4AB',
+        'dark-demo': '#A78BFA',
+        'dark-on-demo': '#270058',
+        'dark-demo-tint': '#3F147B',
+        'dark-on-demo-tint': '#ECDCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['64px', { lineHeight: '72px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-tv-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'tv-label': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-canvas dark:bg-dark-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <!-- Slim Violet-Purple DEMO Isolation Banner -->
+  <div role="status" class="w-full bg-light-demo text-light-on-demo dark:bg-dark-demo dark:text-dark-on-demo py-sm px-2xl">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-center gap-sm">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">diamond</span>
+      <span class="font-label text-label-md" data-design-text-token="label-md">DEMO ENVIRONMENT — Isolated synthetic replay, does not affect LIVE statistics</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="min-h-[68px] bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border py-sm">
+    <div class="max-w-[1440px] mx-auto h-full px-lg lg:px-2xl flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="#overview" class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 12 6 12 9 4 14 20 17 12 22 12"></polyline>
+            </svg>
+          </span>
+          <span class="font-headline text-headline-sm" data-design-text-token="headline-sm">UrbanPulse</span>
+        </a>
+        <span class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">/</span>
+        <h1 class="font-headline text-headline-sm" data-design-text-token="headline-sm">Admin Simulation Lab</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-demo-tint text-light-on-demo-tint dark:bg-dark-demo-tint dark:text-dark-on-demo-tint font-label text-label-sm" data-design-text-token="label-sm">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">diamond</span>
+          DEMO ISOLATED
+        </span>
+        <a href="#public-overview" class="px-md py-xs rounded-DEFAULT border border-light-border dark:border-dark-border font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-muted" data-design-text-token="label-md">Back to Public Overview</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-lg lg:px-2xl py-2xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+
+      <!-- Left: Simulation Form Card (6 cols) -->
+      <section aria-label="Configure synthetic simulation" class="lg:col-span-6 relative overflow-hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-2xl shadow-sm flex flex-col justify-between gap-xl">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-demo dark:bg-dark-demo" aria-hidden="true"></div>
+
+        <div class="flex flex-col gap-lg pt-xs">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Synthetic Replay Configuration</h2>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs" data-design-text-token="body-sm">Isolated DEMO partition replay.</p>
+          </div>
+
+          <form class="flex flex-col gap-lg">
+            <!-- Scenario Dropdown -->
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Scenario</span>
+              <select class="w-full px-md py-sm rounded-DEFAULT bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value="POLLUTION_SPIKE" selected>POLLUTION_SPIKE</option>
+                <option value="NOISE_BREACH">NOISE_BREACH</option>
+                <option value="RECOVERY">RECOVERY</option>
+              </select>
+            </label>
+
+            <!-- Target Station -->
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Target Station</span>
+              <input type="text" value="ECIL Kapra · OAQ:344103" readonly class="w-full px-md py-sm rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border font-body text-body-md tabular-nums">
+            </label>
+
+            <!-- 1-3 Metric Chips -->
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Target Metrics (1–3)</span>
+              <div class="flex flex-wrap gap-sm">
+                <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-amber-tint text-light-on-amber-tint border border-light-amber font-label text-label-md" data-design-text-token="label-md">PM2.5 (µg/m³)</button>
+                <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-amber-tint text-light-on-amber-tint border border-light-amber font-label text-label-md" data-design-text-token="label-md">PM10 (µg/m³)</button>
+                <button type="button" aria-pressed="false" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-muted text-light-on-surface-muted border border-light-border font-label text-label-md" data-design-text-token="label-md">NO₂ (ppb)</button>
+              </div>
+            </div>
+
+            <!-- Duration -->
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Duration (60s interval)</span>
+              <div class="grid grid-cols-2 gap-md">
+                <button type="button" aria-pressed="true" class="py-sm px-md rounded-DEFAULT bg-light-primary-tint text-light-on-primary-tint border border-light-primary font-label text-label-lg tabular-nums" data-design-text-token="label-lg">5 min (5 samples)</button>
+                <button type="button" aria-pressed="false" class="py-sm px-md rounded-DEFAULT bg-light-surface text-light-on-surface-muted border border-light-border font-label text-label-lg tabular-nums" data-design-text-token="label-lg">10 min (10 samples)</button>
+              </div>
+            </div>
+
+            <!-- Unchecked Opt-in Toggle -->
+            <label class="flex items-center gap-md p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-border text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Request test SNS notification to confirmed subscribers</span>
+            </label>
+          </form>
+        </div>
+
+        <footer class="pt-md border-t border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-md">
+          <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">60s interval · DEMO store</span>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 px-2xl py-sm rounded-DEFAULT bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- Right: Live Run Tracker Card (6 cols) -->
+      <section aria-label="Live simulation run tracker" class="lg:col-span-6 relative overflow-hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-2xl shadow-sm flex flex-col justify-between gap-xl">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-light-primary dark:bg-dark-primary" aria-hidden="true"></div>
+
+        <div class="flex flex-col gap-xl pt-xs">
+          <div class="flex items-start justify-between gap-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Live Run Tracker</h2>
+              <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums mt-xs" data-design-text-token="body-sm">Run ID: SIM-20261222-0418</p>
+            </div>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-demo-tint text-light-on-demo-tint font-label text-label-sm" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">diamond</span>
+              DEMO RUN
+            </span>
+          </div>
+
+          <!-- Phase Stepper: QUEUED -> PROCESSING -> COMPLETED -->
+          <div aria-label="Simulation phase progress" class="grid grid-cols-3 gap-sm">
+            <div class="p-md rounded-md bg-light-primary-tint border border-light-primary text-light-on-primary-tint flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">QUEUED</span>
+            </div>
+            <div class="p-md rounded-md bg-light-primary-tint border border-light-primary text-light-on-primary-tint flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">PROCESSING</span>
+            </div>
+            <div class="p-md rounded-md bg-light-primary text-light-on-primary flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">COMPLETED</span>
+            </div>
+          </div>
+
+          <!-- Telemetry Summary Grid -->
+          <div class="grid grid-cols-2 gap-md">
+            <div class="p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">IST Replay Window</span>
+              <span class="font-title text-title-md tabular-nums block mt-xs" data-design-text-token="title-md">10:05 – 10:10 IST</span>
+            </div>
+            <div class="p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Sample Counts</span>
+              <span class="font-title text-title-md tabular-nums block mt-xs" data-design-text-token="title-md">5 / 5 Ingested</span>
+            </div>
+          </div>
+
+          <!-- Linked DEMO Alert Pill -->
+          <div class="p-md rounded-md border border-light-demo bg-light-demo-tint text-light-on-demo-tint flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">diamond</span>
+              <div>
+                <span class="font-label text-label-sm block" data-design-text-token="label-sm">Linked DEMO Alert</span>
+                <span class="font-title text-title-md tabular-nums" data-design-text-token="title-md">DEMO-ALT-KAP-902 · ECIL Kapra</span>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-light-demo text-light-on-demo font-label text-label-sm" data-design-text-token="label-sm">Isolated</span>
+          </div>
+
+          <!-- Independent SNS Notification Status -->
+          <div class="p-md rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border flex items-center justify-between gap-md">
+            <div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">SNS Notification Status</span>
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface block mt-xs" data-design-text-token="body-sm">Opt-in toggle was unchecked for this run</span>
+            </div>
+            <span class="px-md py-xs rounded-full bg-light-muted border border-light-border font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">NOT_REQUESTED</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+
+</body></html>

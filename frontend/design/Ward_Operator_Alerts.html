@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanPulse — Ward Operator Alerts Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1f78a65598f7c178===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqi-good': '#18864B',
+        'on-aqi-good': '#FFFFFF',
+        'aqi-satisfactory': '#92C957',
+        'on-aqi-satisfactory': '#102C35',
+        'aqi-moderate': '#F0D14F',
+        'on-aqi-moderate': '#102C35',
+        'aqi-poor': '#EA8C36',
+        'on-aqi-poor': '#102C35',
+        'aqi-very-poor': '#C33E35',
+        'on-aqi-very-poor': '#FFFFFF',
+        'aqi-severe': '#762B38',
+        'on-aqi-severe': '#FFFFFF',
+        'aqi-unavailable': '#B7C2C6',
+        'on-aqi-unavailable': '#102C35',
+        'light-canvas': '#F3F6F7',
+        'light-surface': '#FFFFFF',
+        'light-muted': '#E9F0F0',
+        'light-on-surface': '#102C35',
+        'light-on-surface-muted': '#48626C',
+        'light-border': '#CFDBDE',
+        'light-primary': '#006B61',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-tint': '#E8F3F0',
+        'light-on-primary-tint': '#005048',
+        'light-amber': '#EA8C36',
+        'light-amber-tint': '#FFEDE3',
+        'light-on-amber-tint': '#6E3900',
+        'light-blue': '#0284C7',
+        'light-blue-tint': '#E7F2FF',
+        'light-on-blue-tint': '#004B73',
+        'light-coral': '#C33E35',
+        'light-coral-tint': '#FFEDEA',
+        'light-on-coral-tint': '#8D1514',
+        'light-demo': '#6540A2',
+        'light-on-demo': '#FFFFFF',
+        'light-demo-tint': '#F7EDFF',
+        'light-on-demo-tint': '#3F147B',
+        'dark-canvas': '#0D1317',
+        'dark-surface': '#151E24',
+        'dark-muted': '#1E2B33',
+        'dark-on-surface': '#EDF4F7',
+        'dark-on-surface-muted': '#94B0BB',
+        'dark-border': '#2A3B45',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#00201C',
+        'dark-primary-tint': '#003732',
+        'dark-on-primary-tint': '#83D5C9',
+        'dark-amber': '#F4943D',
+        'dark-amber-tint': '#2F1500',
+        'dark-on-amber-tint': '#FFB77E',
+        'dark-blue': '#38BDF8',
+        'dark-blue-tint': '#003351',
+        'dark-on-blue-tint': '#93CCFF',
+        'dark-coral': '#F36154',
+        'dark-coral-tint': '#410002',
+        'dark-on-coral-tint': '#FFB4AB',
+        'dark-demo': '#A78BFA',
+        'dark-on-demo': '#270058',
+        'dark-demo-tint': '#3F147B',
+        'dark-on-demo-tint': '#ECDCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['64px', { lineHeight: '72px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-tv-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'tv-label': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-canvas dark:bg-dark-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen max-w-[1440px] mx-auto flex">
+    <!-- Left Compact Sidebar (220px) -->
+    <aside aria-label="Operator workspace navigation" class="hidden lg:flex w-[220px] shrink-0 min-h-screen bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border p-lg flex-col justify-between">
+      <div class="flex flex-col gap-xl">
+        <a href="#overview" class="flex items-center gap-sm px-xs">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 12 6 12 9 4 14 20 17 12 22 12"></polyline>
+            </svg>
+          </span>
+          <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">UrbanPulse</span>
+        </a>
+
+        <nav class="flex flex-col gap-xs">
+          <a href="#overview" class="flex items-center gap-sm px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#assigned-alerts" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-DEFAULT bg-light-primary-tint text-light-on-primary-tint dark:bg-dark-primary-tint dark:text-dark-on-primary-tint font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications_active</span>
+            <span>Assigned Alerts</span>
+          </a>
+          <a href="#notification-settings" class="flex items-center gap-sm px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span>Notification Settings</span>
+          </a>
+          <a href="#public-map" class="flex items-center gap-sm px-md py-sm rounded-DEFAULT text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-muted dark:hover:bg-dark-muted font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Back to Public Map</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Shift Status</span>
+        <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums block mt-xs" data-design-text-token="body-sm">Active · 10:15 IST</span>
+      </div>
+    </aside>
+
+    <!-- Main Operator Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="min-h-[68px] bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-lg lg:px-2xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Assigned Alerts</h1>
+          <span class="px-md py-xs rounded-full bg-light-blue-tint text-light-on-blue-tint dark:bg-dark-blue-tint dark:text-dark-on-blue-tint font-label text-label-md" data-design-text-token="label-md">Assigned Ward: Kapra</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint dark:bg-dark-primary-tint dark:text-dark-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified_user</span>
+            WARD_OPERATOR
+          </span>
+          <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">10:15 IST</span>
+        </div>
+      </header>
+
+      <main class="p-lg lg:p-2xl flex flex-col gap-xl">
+        <!-- Filter Bar -->
+        <section aria-label="Alert filters" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-lg shadow-sm flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-md">
+            <div role="group" aria-label="Alert status filter" class="inline-flex items-center p-xs rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+              <button type="button" aria-pressed="true" class="px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm font-label text-label-md" data-design-text-token="label-md">Active</button>
+              <button type="button" class="px-md py-xs rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-md" data-design-text-token="label-md">Acknowledged</button>
+              <button type="button" class="px-md py-xs rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-md" data-design-text-token="label-md">Resolved</button>
+            </div>
+
+            <label class="inline-flex items-center gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Severity</span>
+              <select aria-label="Filter by severity" class="px-md py-xs rounded-DEFAULT bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+                <option selected>All Severities</option>
+                <option>Critical</option>
+                <option>Elevated Warning</option>
+              </select>
+            </label>
+          </div>
+
+          <div role="group" aria-label="Dataset filter" class="inline-flex items-center p-xs rounded-DEFAULT bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+            <button type="button" aria-pressed="true" class="px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm font-label text-label-md" data-design-text-token="label-md">LIVE</button>
+            <button type="button" class="px-md py-xs rounded-sm text-light-demo dark:text-dark-demo font-label text-label-md" data-design-text-token="label-md">DEMO</button>
+          </div>
+        </section>
+
+        <!-- Alert Cards + SNS Status Panel Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <!-- Alert Cards (8 cols) -->
+          <section aria-label="Active ward alerts" class="lg:col-span-8 flex flex-col gap-lg">
+            <!-- Critical Coral Alert Card -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative overflow-hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-light-coral dark:bg-dark-coral" aria-hidden="true"></div>
+              <header class="flex flex-wrap items-start justify-between gap-md pt-xs">
+                <div class="flex items-start gap-md">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-coral-tint text-light-on-coral-tint dark:bg-dark-coral-tint dark:text-dark-on-coral-tint shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-headline-sm">warning</span>
+                  </span>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-sm">
+                      <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">ECIL Kapra · OAQ:344103</h2>
+                      <span class="px-sm py-xs rounded-full bg-light-coral-tint text-light-on-coral-tint dark:bg-dark-coral-tint dark:text-dark-on-coral-tint font-label text-label-sm" data-design-text-token="label-sm">Critical Breach</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums mt-xs" data-design-text-token="body-sm">09:42 IST · ALT-KAP-2041</p>
+                  </div>
+                </div>
+                <span class="px-md py-xs rounded-full bg-aqi-good text-on-aqi-good font-label text-label-sm" data-design-text-token="label-sm">LIVE</span>
+              </header>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-md p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Metric</span>
+                  <span class="font-title text-title-md block mt-xs" data-design-text-token="title-md">PM2.5</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Observed</span>
+                  <span class="font-headline text-headline-sm text-light-on-coral-tint dark:text-dark-coral tabular-nums block mt-xs" data-design-text-token="headline-sm">118 µg/m³</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Threshold</span>
+                  <span class="font-headline text-headline-sm tabular-nums block mt-xs" data-design-text-token="headline-sm">90 µg/m³</span>
+                </div>
+              </div>
+
+              <footer class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-light-border dark:border-dark-border">
+                <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-md" data-design-text-token="body-sm">
+                  Acknowledging logs review; environmental condition remains active.
+                </p>
+                <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-xl py-sm rounded-DEFAULT bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+                  <span data-design-text-token="label-lg">Acknowledge</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Elevated Amber Alert Card -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative overflow-hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-light-amber dark:bg-dark-amber" aria-hidden="true"></div>
+              <header class="flex flex-wrap items-start justify-between gap-md pt-xs">
+                <div class="flex items-start gap-md">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-amber-tint text-light-on-amber-tint dark:bg-dark-amber-tint dark:text-dark-on-amber-tint shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-headline-sm">air</span>
+                  </span>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-sm">
+                      <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">ECIL Kapra · OAQ:344103</h2>
+                      <span class="px-sm py-xs rounded-full bg-light-amber-tint text-light-on-amber-tint dark:bg-dark-amber-tint dark:text-dark-on-amber-tint font-label text-label-sm" data-design-text-token="label-sm">Elevated Warning</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums mt-xs" data-design-text-token="body-sm">Detected: 08:55 IST · Alert ID: ALT-KAP-2038</p>
+                  </div>
+                </div>
+                <span class="px-md py-xs rounded-full bg-aqi-good text-on-aqi-good font-label text-label-sm" data-design-text-token="label-sm">LIVE</span>
+              </header>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-md p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border">
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Metric</span>
+                  <span class="font-title text-title-md block mt-xs" data-design-text-token="title-md">PM10 Particulate</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Observed Value</span>
+                  <span class="font-headline text-headline-sm text-light-on-amber-tint dark:text-dark-amber tabular-nums block mt-xs" data-design-text-token="headline-sm">158 µg/m³</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted block" data-design-text-token="label-sm">Threshold</span>
+                  <span class="font-headline text-headline-sm tabular-nums block mt-xs" data-design-text-token="headline-sm">150 µg/m³</span>
+                </div>
+              </div>
+
+              <footer class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-light-border dark:border-dark-border">
+                <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-md" data-design-text-token="body-sm">
+                  Note: Acknowledging this alert logs operator review and does not resolve the underlying environmental condition.
+                </p>
+                <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-xl py-sm rounded-DEFAULT bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+                  <span data-design-text-token="label-lg">Acknowledge</span>
+                </button>
+              </footer>
+            </article>
+          </section>
+
+          <!-- Masked SNS Notification Status Panel (4 cols) -->
+          <aside aria-label="SNS notification delivery status" class="lg:col-span-4 relative overflow-hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="absolute inset-x-0 top-0 h-1 bg-light-blue dark:bg-dark-blue" aria-hidden="true"></div>
+            <div class="flex items-center justify-between gap-sm pt-xs">
+              <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">SNS Notification Status</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-blue-tint text-light-on-blue-tint dark:bg-dark-blue-tint dark:text-dark-on-blue-tint" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-md">mail</span>
+              </span>
+            </div>
+
+            <div class="p-md rounded-md bg-light-muted dark:bg-dark-muted border border-light-border dark:border-dark-border flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">DISPATCH STATE</span>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">PUBLISHED to SNS — not guaranteed mailbox receipt</p>
+              <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">Published at 09:42 IST · Topic: kapra-ward-ops</p>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Confirmed Ward Subscribers (Masked)</span>
+              <div class="flex items-center justify-between p-sm rounded-sm border border-light-border dark:border-dark-border font-body text-body-sm">
+                <span>w***r.kapra@ghmc.gov.in</span>
+                <span class="px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">Confirmed</span>
+              </div>
+              <div class="flex items-center justify-between p-sm rounded-sm border border-light-border dark:border-dark-border font-body text-body-sm">
+                <span>+91 ••••• •4821</span>
+                <span class="px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">Confirmed</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

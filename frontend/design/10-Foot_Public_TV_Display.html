@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanPulse — 10-Foot Public TV Display (/display)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1f78a65598f7c178===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqi-good': '#18864B',
+        'on-aqi-good': '#FFFFFF',
+        'aqi-satisfactory': '#92C957',
+        'on-aqi-satisfactory': '#102C35',
+        'aqi-moderate': '#F0D14F',
+        'on-aqi-moderate': '#102C35',
+        'aqi-poor': '#EA8C36',
+        'on-aqi-poor': '#102C35',
+        'aqi-very-poor': '#C33E35',
+        'on-aqi-very-poor': '#FFFFFF',
+        'aqi-severe': '#762B38',
+        'on-aqi-severe': '#FFFFFF',
+        'aqi-unavailable': '#B7C2C6',
+        'on-aqi-unavailable': '#102C35',
+        'light-canvas': '#F3F6F7',
+        'light-surface': '#FFFFFF',
+        'light-muted': '#E9F0F0',
+        'light-on-surface': '#102C35',
+        'light-on-surface-muted': '#48626C',
+        'light-border': '#CFDBDE',
+        'light-primary': '#006B61',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-tint': '#E8F3F0',
+        'light-on-primary-tint': '#005048',
+        'light-amber': '#EA8C36',
+        'light-amber-tint': '#FFEDE3',
+        'light-on-amber-tint': '#6E3900',
+        'light-blue': '#0284C7',
+        'light-blue-tint': '#E7F2FF',
+        'light-on-blue-tint': '#004B73',
+        'light-coral': '#C33E35',
+        'light-coral-tint': '#FFEDEA',
+        'light-on-coral-tint': '#8D1514',
+        'light-demo': '#6540A2',
+        'light-on-demo': '#FFFFFF',
+        'light-demo-tint': '#F7EDFF',
+        'light-on-demo-tint': '#3F147B',
+        'dark-canvas': '#0D1317',
+        'dark-surface': '#151E24',
+        'dark-muted': '#1E2B33',
+        'dark-on-surface': '#EDF4F7',
+        'dark-on-surface-muted': '#94B0BB',
+        'dark-border': '#2A3B45',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#00201C',
+        'dark-primary-tint': '#003732',
+        'dark-on-primary-tint': '#83D5C9',
+        'dark-amber': '#F4943D',
+        'dark-amber-tint': '#2F1500',
+        'dark-on-amber-tint': '#FFB77E',
+        'dark-blue': '#38BDF8',
+        'dark-blue-tint': '#003351',
+        'dark-on-blue-tint': '#93CCFF',
+        'dark-coral': '#F36154',
+        'dark-coral-tint': '#410002',
+        'dark-on-coral-tint': '#FFB4AB',
+        'dark-demo': '#A78BFA',
+        'dark-on-demo': '#270058',
+        'dark-demo-tint': '#3F147B',
+        'dark-on-demo-tint': '#ECDCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['64px', { lineHeight: '72px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-tv-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'tv-label': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen w-[1920px] bg-light-canvas text-light-on-surface font-body antialiased">
+
+  <!-- Overscan-Safe 5% Outer Margins (96px horizontal, 56px vertical on 1920x1080) -->
+  <div class="min-h-screen px-24 py-14 flex flex-col justify-between gap-2xl">
+
+    <!-- Top TV Header (Zero login or admin buttons) -->
+    <header class="bg-light-surface border border-light-border rounded-lg px-3xl py-xl shadow-sm flex items-center justify-between gap-2xl">
+      <div class="flex items-center gap-lg">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-md bg-light-primary text-light-on-primary" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 12 6 12 9 4 14 20 17 12 22 12"></polyline>
+          </svg>
+        </span>
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">UrbanPulse · Hyderabad Region</h1>
+          <p class="font-label text-tv-label text-light-on-surface-muted tabular-nums" data-design-text-token="tv-label">11 / 14 Stations Reporting</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2xl">
+        <span class="inline-flex items-center gap-sm px-xl py-sm rounded-full bg-aqi-good text-on-aqi-good font-label text-tv-label" data-design-text-token="tv-label">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">radio_button_checked</span>
+          LIVE DATA
+        </span>
+        <div class="text-right">
+          <span class="font-display text-display-lg text-light-on-surface tabular-nums block leading-none" data-design-text-token="display-lg">10:15 IST</span>
+          <span class="font-label text-label-lg text-light-on-surface-muted tabular-nums" data-design-text-token="label-lg">22 Dec 2026</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2:1 Split -->
+    <main class="flex-1 grid grid-cols-12 gap-2xl items-stretch">
+
+      <!-- Left (8 cols / 2:1): Large Hyderabad Map + Oversized 6-Band Legend -->
+      <section aria-label="Hyderabad regional AQI map" class="col-span-8 bg-light-surface border border-light-border rounded-lg p-2xl shadow-sm flex flex-col justify-between gap-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Regional Air Quality Network</h2>
+          <span class="font-label text-tv-label text-light-on-surface-muted" data-design-text-token="tv-label">Station intensity only</span>
+        </div>
+
+        <div class="flex-1 min-h-[520px] rounded-md bg-light-muted border border-light-border overflow-hidden">
+          <svg viewBox="0 0 900 460" class="w-full h-full" role="img" aria-label="10-foot display map of Hyderabad monitoring stations">
+            <path d="M 120 230 C 120 95, 290 40, 470 48 C 660 56, 780 120, 780 235 C 780 350, 640 410, 450 410 C 260 410, 120 350, 120 230 Z" fill="none" stroke="#CFDBDE" stroke-width="3" stroke-dasharray="8 6"></path>
+            <path d="M 180 315 Q 340 270 465 300 T 745 320" fill="none" stroke="#0284C7" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"></path>
+
+            <!-- Sanathnagar Selected -->
+            <g transform="translate(380, 180)">
+              <circle r="28" fill="none" stroke="#006B61" stroke-width="4"></circle>
+              <circle r="20" fill="#EA8C36" stroke="#102C35" stroke-width="2"></circle>
+              <text x="0" y="6" text-anchor="middle" fill="#102C35" font-size="15" font-weight="700">234</text>
+              <text x="34" y="6" fill="#102C35" font-size="18" font-weight="700">Sanathnagar</text>
+            </g>
+            <g transform="translate(295, 95)">
+              <circle r="18" fill="#C33E35" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">312</text>
+              <text x="24" y="5" fill="#102C35" font-size="15" font-weight="700">Bollaram</text>
+            </g>
+            <g transform="translate(640, 150)">
+              <circle r="18" fill="#92C957" stroke="#102C35" stroke-width="2"></circle>
+              <text x="0" y="6" text-anchor="middle" fill="#102C35" font-size="14" font-weight="700">84</text>
+              <text x="24" y="5" fill="#102C35" font-size="15" font-weight="700">ECIL Kapra</text>
+            </g>
+            <g transform="translate(445, 330)">
+              <circle r="18" fill="#F0D14F" stroke="#102C35" stroke-width="2"></circle>
+              <text x="0" y="6" text-anchor="middle" fill="#102C35" font-size="14" font-weight="700">162</text>
+              <text x="24" y="5" fill="#102C35" font-size="15" font-weight="700">Zoo Park</text>
+            </g>
+            <g transform="translate(230, 255)">
+              <circle r="18" fill="#18864B" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">46</text>
+              <text x="24" y="5" fill="#102C35" font-size="15" font-weight="700">Central Univ.</text>
+            </g>
+            <g transform="translate(250, 325)">
+              <circle r="16" fill="#B7C2C6" fill-opacity="0.45" stroke="#48626C" stroke-width="2.5"></circle>
+              <text x="0" y="5" text-anchor="middle" fill="#102C35" font-size="14" font-weight="700">—</text>
+              <text x="22" y="5" fill="#48626C" font-size="14" font-weight="700">Kokapet</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Oversized 6-Band Indian AQI Legend -->
+        <div class="grid grid-cols-7 gap-sm">
+          <span class="py-sm px-sm rounded-sm bg-aqi-good text-on-aqi-good text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Good 0–50</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-satisfactory text-on-aqi-satisfactory text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Satisfactory 51–100</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-moderate text-on-aqi-moderate text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Moderate 101–200</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-poor text-on-aqi-poor text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Poor 201–300</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-very-poor text-on-aqi-very-poor text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Very Poor 301–400</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-severe text-on-aqi-severe text-center font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Severe 401+</span>
+          <span class="py-sm px-sm rounded-sm bg-aqi-unavailable text-on-aqi-unavailable text-center font-label text-label-lg" data-design-text-token="label-lg">— Unavailable</span>
+        </div>
+      </section>
+
+      <!-- Right (4 cols): 4 Large Metric Tiles + 1 Public Advisory Card -->
+      <aside aria-label="Selected station metrics and public advisory" class="col-span-4 flex flex-col justify-between gap-lg">
+        <div class="bg-light-surface border border-light-border rounded-lg p-xl shadow-sm">
+          <span class="font-label text-label-lg text-light-on-surface-muted block" data-design-text-token="label-lg">FEATURED STATION · 10:00 IST</span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface mt-xs" data-design-text-token="headline-lg">Sanathnagar · OAQ:5647</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-lg flex-1">
+          <!-- AQI Tile -->
+          <article class="relative overflow-hidden bg-light-surface border border-light-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+            <div class="absolute inset-x-0 top-0 h-1 bg-light-primary" aria-hidden="true"></div>
+            <span class="font-label text-tv-label text-light-on-surface-muted pt-xs" data-design-text-token="tv-label">Indian AQI</span>
+            <div>
+              <p class="font-display text-display-tv text-light-on-surface tabular-nums leading-none" data-design-text-token="display-tv">234</p>
+              <span class="inline-block mt-sm px-md py-xs rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-lg" data-design-text-token="label-lg">Poor</span>
+            </div>
+          </article>
+
+          <!-- PM2.5 Tile -->
+          <article class="relative overflow-hidden bg-light-surface border border-light-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+            <div class="absolute inset-x-0 top-0 h-1 bg-light-amber" aria-hidden="true"></div>
+            <span class="font-label text-tv-label text-light-on-surface-muted pt-xs" data-design-text-token="tv-label">PM2.5</span>
+            <div>
+              <p class="font-display text-display-tv text-light-on-surface tabular-nums leading-none" data-design-text-token="display-tv">102</p>
+              <span class="font-label text-label-lg text-light-on-surface-muted" data-design-text-token="label-lg">µg/m³</span>
+            </div>
+          </article>
+
+          <!-- Temperature Tile -->
+          <article class="relative overflow-hidden bg-light-surface border border-light-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+            <div class="absolute inset-x-0 top-0 h-1 bg-light-blue" aria-hidden="true"></div>
+            <span class="font-label text-tv-label text-light-on-surface-muted pt-xs" data-design-text-token="tv-label">Temperature</span>
+            <div>
+              <p class="font-display text-display-tv text-light-on-surface tabular-nums leading-none" data-design-text-token="display-tv">29.4</p>
+              <span class="font-label text-label-lg text-light-on-surface-muted" data-design-text-token="label-lg">°C</span>
+            </div>
+          </article>
+
+          <!-- Humidity Tile (Honestly showing Unavailable if missing) -->
+          <article class="relative overflow-hidden bg-light-surface border border-light-border rounded-lg p-xl shadow-sm flex flex-col justify-between">
+            <div class="absolute inset-x-0 top-0 h-1 bg-aqi-unavailable" aria-hidden="true"></div>
+            <span class="font-label text-tv-label text-light-on-surface-muted pt-xs" data-design-text-token="tv-label">Humidity</span>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface-muted tabular-nums" data-design-text-token="headline-lg">— Unavailable</p>
+              <span class="font-label text-label-lg text-light-on-surface-muted" data-design-text-token="label-lg">Offline</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Prominent Public Advisory Card -->
+        <article class="relative overflow-hidden bg-light-coral-tint border border-light-coral rounded-lg p-xl shadow-sm">
+          <div class="flex items-center gap-sm text-light-on-coral-tint mb-xs">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+            <h3 class="font-headline text-headline-sm" data-design-text-token="headline-sm">PUBLIC ADVISORY · SANATHNAGAR</h3>
+          </div>
+          <p class="font-body text-tv-label text-light-on-coral-tint" data-design-text-token="tv-label">
+            Poor air quality (234 AQI). Sensitive groups should limit prolonged outdoor exertion.
+          </p>
+        </article>
+      </aside>
+
+    </main>
+
+    <!-- Coverage Caveat Footer -->
+    <footer class="flex items-center justify-between text-light-on-surface-muted border-t border-light-border pt-md">
+      <span class="font-label text-tv-label" data-design-text-token="tv-label">Coverage caveat: 11 of 14 regional stations reporting; 3 stations offline (— Unavailable).</span>
+      <span class="font-label text-tv-label tabular-nums" data-design-text-token="tv-label">GHMC · 8 / 150 Wards</span>
+    </footer>
+
+  </div>
+
+
+</body></html>
