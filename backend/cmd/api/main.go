@@ -1,19 +1,60 @@
 package main
 
 import (
+	"context"
 	"log"
-	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/adithya1605p/urban_pulse/internal/app"
+	"github.com/adithya1605p/urban_pulse/internal/config"
 )
 
 func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	})
-	log.Println("UrbanPluse API listening on 127.0.0.1:8080")
-	if err := http.ListenAndServe("127.0.0.1:8080", mux); err != nil {
-		log.Fatal(err)
+
+	os.Exit(run())
+}
+
+func run() int {
+
+	cfg, err := config.Load()
+	if err != nil {
+
+		log.Println(
+			"Invalid application configuration; check environment variables",
+		)
+
+		return 1
 	}
+
+	logger := app.NewLogger(
+		cfg,
+		"urbanpulse-api",
+		os.Stdout,
+	)
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+
+	defer stop()
+
+	logger.Info("Initializing UrbanPulse API")
+
+	if err := app.RunAPI(ctx, cfg, logger); err != nil {
+
+		logger.Error(
+			"Application stopped with error",
+			"error", err.Error(),
+		)
+
+		return 1
+	}
+
+	logger.Info("UrbanPulse API exited successfully")
+
+	return 0
 }
