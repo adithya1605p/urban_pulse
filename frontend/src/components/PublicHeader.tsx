@@ -20,7 +20,6 @@ const NAV_ITEMS: { key: RouteKey; label: string }[] = [
   { key: 'advisories', label: 'Advisories' },
   { key: 'methodology', label: 'Methodology' },
   { key: 'admin', label: 'Demo' },
-  { key: 'display', label: 'TV Display' },
 ];
 
 export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {

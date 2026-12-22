@@ -1,6 +1,6 @@
 # UrbanPulse public application release
 
-This release connects the frontend's overview, station locations, hour-by-hour history, common-window comparison and TV mode to the Go public API. The Lambda processor validates LIVE gzip archives, records canonical readings and corrections in DynamoDB, and computes hourly projections. The public API uses the same reviewed catalog version and reads the projected hours. Public AQI, ward operations, account sign-in, advisories, notifications and controlled DEMO require their remaining application and approval work. The production frontend leaves those prototype actions out of its navigation.
+This release connects the frontend's overview, station locations, hour-by-hour history and common-window comparison to the Go public API. The Lambda processor validates LIVE gzip archives, records canonical readings and corrections in DynamoDB, and computes hourly projections. The public API uses the same reviewed catalog version and reads the projected hours. Public AQI, ward operations, account sign-in, advisories, notifications and controlled DEMO require their remaining application and approval work. The production frontend leaves those prototype actions out of its navigation.
 
 ## Build
 

@@ -6,8 +6,7 @@ export type RouteKey =
   | 'advisories'
   | 'methodology'
   | 'operator'
-  | 'admin'
-  | 'display';
+  | 'admin';
 
 export type TimeWindow = '1h' | '6h' | '24h' | '7d';
 
@@ -50,8 +49,6 @@ export interface Station {
   temp: number | null;
   humidity: number | null;
   lastMeasuredIst: string;
-  /** TV display demonstrates honest missing sensor metric when humidity is unavailable */
-  tvHumidityMissing?: boolean;
   mapX: number;
   mapY: number;
   mobileX: number;

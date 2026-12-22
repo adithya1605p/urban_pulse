@@ -11,7 +11,7 @@ const panel = 'rounded-2xl border border-light-border bg-light-surface p-5 dark:
 const muted = 'text-light-on-surface-muted dark:text-dark-on-surface-muted';
 const control = 'rounded-lg border border-light-border bg-light-surface px-3 py-2 dark:border-dark-border dark:bg-dark-muted';
 const windows: PublicWindow[] = ['1h', '6h', '24h', '7d'];
-const routes = { overview: 'Overview', map: 'Map', compare: 'Compare', display: 'TV Display', methodology: 'Methodology' };
+const routes = { overview: 'Overview', map: 'Map', compare: 'Compare', methodology: 'Methodology' };
 type Route = keyof typeof routes;
 
 function currentRoute(): Route | null {
@@ -73,7 +73,7 @@ export default function PublicObservatory() {
   }, [dark]);
 
   const overviewRequest = useCallback((signal: AbortSignal) => getOverview(metric, windowSize, signal), [metric, windowSize]);
-  const overview = usePublicQuery(overviewRequest, route === 'display' ? 60_000 : 30_000);
+  const overview = usePublicQuery(overviewRequest, 30_000);
   const data = overview.data;
   const stations = data?.stations ?? [];
   const station = stations.find(station => station.id === selected);
@@ -83,7 +83,7 @@ export default function PublicObservatory() {
     if (!station || metric === 'aqi' || !windowStart || !windowEnd) return Promise.resolve([]);
     return getHistory(station.id, metric, windowStart, windowEnd, signal);
   }, [station?.id, metric, windowStart, windowEnd]);
-  const showHistory = Boolean(station && metric !== 'aqi' && windowStart && windowEnd && route !== 'display' && route !== 'compare');
+  const showHistory = Boolean(station && metric !== 'aqi' && windowStart && windowEnd && route !== 'compare');
   const history = usePublicQuery(showHistory ? historyRequest : null);
   const tableStations = route === 'compare' ? stations.filter(item => compare.includes(item.id)) : stations;
 
@@ -105,7 +105,7 @@ export default function PublicObservatory() {
           </button>
         </div>
       </header>
-      <main className={`mx-auto grid max-w-7xl gap-5 px-4 py-6 md:px-6 ${route === 'display' ? 'text-xl' : ''}`}>
+      <main className="mx-auto grid max-w-7xl gap-5 px-4 py-6 md:px-6">
         <h1 className="font-headline text-2xl font-bold md:text-3xl">{route === 'methodology' ? 'Methodology' :
           route === 'compare' ? 'Compare station readings' : 'Hyderabad Environmental Monitor'}</h1>
         {route === null ? (

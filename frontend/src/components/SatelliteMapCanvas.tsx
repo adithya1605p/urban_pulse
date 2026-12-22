@@ -21,7 +21,6 @@ interface SatelliteMapCanvasProps {
   mapTypeId: GoogleBaseMapType;
   showDemoMarker?: boolean;
   demoMarkerLabel?: string;
-  tv?: boolean;
   mobile?: boolean;
   simulating?: boolean;
 }
@@ -124,7 +123,6 @@ export function SatelliteMapCanvas({
   mapTypeId,
   showDemoMarker = true,
   demoMarkerLabel = 'DEMO-ALT-KAP-902',
-  tv = false,
   mobile = false,
   simulating = false,
 }: SatelliteMapCanvasProps) {
@@ -163,17 +161,7 @@ export function SatelliteMapCanvas({
           const isOffline = station.status === 'Offline' || station.aqi === null;
           const isStale = station.status === 'Stale';
           const valueText = formatShortMarkerValue(station, metric);
-          const sizePx = tv
-            ? isOffline
-              ? 28
-              : 34
-            : mobile
-              ? isOffline
-                ? 22
-                : 25
-              : isOffline
-                ? 24
-                : 28;
+          const sizePx = mobile ? (isOffline ? 22 : 25) : (isOffline ? 24 : 28);
 
           const bgHex = isOffline ? '#4B5E68' : colors.hex;
           const textHex = isOffline ? '#F2F6F7' : colors.onHex;
@@ -235,7 +223,7 @@ export function SatelliteMapCanvas({
                     height: sizePx,
                     backgroundColor: bgHex,
                     color: textHex,
-                    fontSize: tv ? '11.5px' : mobile ? '8.5px' : '9.5px',
+                    fontSize: mobile ? '8.5px' : '9.5px',
                     border: `${isStale ? '2px dashed' : '2px solid'} ${borderColor}`,
                     boxShadow: '0 2px 6px rgba(0,0,0,0.45)',
                     transform: isSelected || isHovered ? 'scale(1.1)' : 'scale(1)',
@@ -267,7 +255,7 @@ export function SatelliteMapCanvas({
         })}
 
         {/* Isolated Purple DEMO Diamond Marker */}
-        {showDemoMarker && !tv && (
+        {showDemoMarker && (
           <AdvancedMarker
             position={{ lat: DEMO_LAT, lng: DEMO_LNG }}
             zIndex={25}
@@ -312,7 +300,7 @@ export function SatelliteMapCanvas({
       )}
 
       {/* Bottom-Left Reset Fit Bounds Button */}
-      {!mobile && !tv && (
+      {!mobile && (
         <button
           type="button"
           onClick={() => setResetSignal((n) => n + 1)}

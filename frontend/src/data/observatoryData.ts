@@ -148,7 +148,6 @@ export const INITIAL_STATIONS: Station[] = [
     no2: 48,
     temp: 29.4,
     humidity: 54,
-    tvHumidityMissing: true,
     lastMeasuredIst: '10:00 IST',
     mapX: 335,
     mapY: 165,

@@ -22,7 +22,6 @@ interface HyderabadMapProps {
   demoMarkerLabel?: string;
   isDark: boolean;
   heightClass?: string;
-  tv?: boolean;
   mobile?: boolean;
   simulating?: boolean;
 }
@@ -390,7 +389,6 @@ export function HyderabadMap({
   demoMarkerLabel = 'DEMO-ALT-KAP-902',
   isDark,
   heightClass = 'h-[370px]',
-  tv = false,
   mobile = false,
   simulating = false,
 }: HyderabadMapProps) {
@@ -406,30 +404,30 @@ export function HyderabadMap({
   const project = createProjector(width, height, padX, padY);
 
   // Drafting sketch palette synced to Light / Dark modes
-  const paperBg = tv || !isDark ? '#F3F6F4' : '#0D1419';
-  const gridStroke = tv || !isDark ? '#DDE5E4' : '#18242C';
-  const ghmcFill = tv || !isDark ? '#EBF0EE' : '#131D24';
-  const ghmcStroke = tv || !isDark ? '#B7C6C4' : '#263844';
-  const industrialStroke = tv || !isDark ? '#B89E82' : '#5F4B36';
-  const parkFill = tv || !isDark ? '#D5E8D4' : '#163026';
-  const parkStroke = tv || !isDark ? '#A5CBA5' : '#244C3D';
-  const lakeFill = tv || !isDark ? '#C5E2F5' : '#0E334E';
-  const lakeStroke = tv || !isDark ? '#69A8D6' : '#2B79AA';
-  const riverColor = tv || !isDark ? '#78B4DC' : '#1E618C';
-  const roadCasing = tv || !isDark ? '#FFFFFF' : '#0D1419';
-  const roadMain = tv || !isDark ? '#C7D2D6' : '#2E4350';
-  const roadSecondary = tv || !isDark ? '#D5DFE2' : '#21313B';
-  const orrCasing = tv || !isDark ? '#E5ECEB' : '#0B1115';
-  const orrMain = tv || !isDark ? '#8CA4AD' : '#3C5868';
-  const textMuted = tv || !isDark ? '#587179' : '#7D9AA6';
-  const neighborhoodColor = tv || !isDark ? '#6A8189' : '#5E7A87';
-  const activeRingColor = tv || !isDark ? '#006B61' : '#2DD4BF';
-  const stationLabelFill = tv || !isDark ? '#102C35' : '#EDF4F7';
-  const labelBg = tv || !isDark ? 'rgba(243,246,244,0.92)' : 'rgba(13,20,25,0.88)';
-  const offlineFill = tv || !isDark ? '#D3DCDE' : '#1F2D36';
-  const offlineStroke = tv || !isDark ? '#5D757E' : '#8BA7B3';
-  const demoFill = tv || !isDark ? '#6540A2' : '#A78BFA';
-  const demoStroke = tv || !isDark ? '#FFFFFF' : '#0D1419';
+  const paperBg = !isDark ? '#F3F6F4' : '#0D1419';
+  const gridStroke = !isDark ? '#DDE5E4' : '#18242C';
+  const ghmcFill = !isDark ? '#EBF0EE' : '#131D24';
+  const ghmcStroke = !isDark ? '#B7C6C4' : '#263844';
+  const industrialStroke = !isDark ? '#B89E82' : '#5F4B36';
+  const parkFill = !isDark ? '#D5E8D4' : '#163026';
+  const parkStroke = !isDark ? '#A5CBA5' : '#244C3D';
+  const lakeFill = !isDark ? '#C5E2F5' : '#0E334E';
+  const lakeStroke = !isDark ? '#69A8D6' : '#2B79AA';
+  const riverColor = !isDark ? '#78B4DC' : '#1E618C';
+  const roadCasing = !isDark ? '#FFFFFF' : '#0D1419';
+  const roadMain = !isDark ? '#C7D2D6' : '#2E4350';
+  const roadSecondary = !isDark ? '#D5DFE2' : '#21313B';
+  const orrCasing = !isDark ? '#E5ECEB' : '#0B1115';
+  const orrMain = !isDark ? '#8CA4AD' : '#3C5868';
+  const textMuted = !isDark ? '#587179' : '#7D9AA6';
+  const neighborhoodColor = !isDark ? '#6A8189' : '#5E7A87';
+  const activeRingColor = !isDark ? '#006B61' : '#2DD4BF';
+  const stationLabelFill = !isDark ? '#102C35' : '#EDF4F7';
+  const labelBg = !isDark ? 'rgba(243,246,244,0.92)' : 'rgba(13,20,25,0.88)';
+  const offlineFill = !isDark ? '#D3DCDE' : '#1F2D36';
+  const offlineStroke = !isDark ? '#5D757E' : '#8BA7B3';
+  const demoFill = !isDark ? '#6540A2' : '#A78BFA';
+  const demoStroke = !isDark ? '#FFFFFF' : '#0D1419';
 
   const getMarkerStyle = (station: Station) => {
     const band = getAqiBand(station.aqi);
@@ -437,7 +435,7 @@ export function HyderabadMap({
     if (station.status === 'Offline' || station.aqi === null) {
       return {
         fill: offlineFill,
-        fillOpacity: tv || !isDark ? 0.85 : 0.92,
+        fillOpacity: !isDark ? 0.85 : 0.92,
         stroke: offlineStroke,
         textColor: stationLabelFill,
         dashed: false,
@@ -478,16 +476,12 @@ export function HyderabadMap({
   return (
     <div
       className={`relative w-full ${mobile ? 'h-[270px]' : heightClass} rounded-xl border overflow-hidden transition-colors duration-150 ${
-        tv
-          ? 'border-light-border'
-          : isDark
-            ? 'border-dark-border'
-            : 'border-light-border'
+        isDark ? 'border-dark-border' : 'border-light-border'
       }`}
       style={{ backgroundColor: isGoogleMode ? '#0B141A' : paperBg }}
     >
       {/* Compact Basemap Switcher (Satellite default when API key is configured) */}
-      {HAS_MAPS_KEY && !tv && (
+      {HAS_MAPS_KEY && (
         <div
           role="group"
           aria-label="Basemap layer"
@@ -541,7 +535,6 @@ export function HyderabadMap({
           mapTypeId={mapMode as GoogleBaseMapType}
           showDemoMarker={showDemoMarker}
           demoMarkerLabel={demoMarkerLabel}
-          tv={tv}
           mobile={mobile}
           simulating={simulating}
         />
@@ -579,7 +572,7 @@ export function HyderabadMap({
               cx="1"
               cy="1"
               r="0.65"
-              fill={tv || !isDark ? '#B7C5C4' : '#243440'}
+              fill={!isDark ? '#B7C5C4' : '#243440'}
               fillOpacity="0.45"
             />
           </pattern>
@@ -888,17 +881,9 @@ export function HyderabadMap({
           const isHovered = station.id === hoveredId;
           const style = getMarkerStyle(station);
           const valueText = formatShortMarkerValue(station, metric);
-          const radius = tv
-            ? station.status === 'Offline'
-              ? 13
-              : 16
-            : mobile
-              ? station.status === 'Offline'
-                ? 8.5
-                : 10
-              : station.status === 'Offline'
-                ? 9.5
-                : 11.5;
+          const radius = mobile
+            ? (station.status === 'Offline' ? 8.5 : 10)
+            : (station.status === 'Offline' ? 9.5 : 11.5);
 
           const labelPos = getLabelCoords(station.labelAnchor, radius);
 
@@ -950,10 +935,10 @@ export function HyderabadMap({
               {(isSelected || isHovered) && (
                 <g>
                   <circle
-                    r={radius + (tv ? 7 : 5.5)}
+                    r={radius + 5.5}
                     fill="none"
                     stroke={activeRingColor}
-                    strokeWidth={tv ? 2.4 : 1.9}
+                    strokeWidth={1.9}
                   />
                   <line
                     x1={-(radius + 10)}
@@ -1003,10 +988,10 @@ export function HyderabadMap({
               {/* Value Index */}
               <text
                 x="0"
-                y={tv ? 4 : 3.2}
+                y={3.2}
                 textAnchor="middle"
                 fill={style.textColor}
-                fontSize={tv ? 11 : mobile ? 7.5 : 8.6}
+                fontSize={mobile ? 7.5 : 8.6}
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
                 className="tabular-nums pointer-events-none"
@@ -1020,7 +1005,7 @@ export function HyderabadMap({
                   <text
                     textAnchor={labelPos.textAnchor}
                     fill={station.status === 'Offline' ? textMuted : stationLabelFill}
-                    fontSize={tv ? 10.5 : 9.2}
+                    fontSize={9.2}
                     fontWeight={isSelected ? '700' : '600'}
                     stroke={labelBg}
                     strokeWidth="3.5"
@@ -1036,7 +1021,7 @@ export function HyderabadMap({
         })}
 
         {/* Isolated Purple DEMO Diamond Marker */}
-        {showDemoMarker && !tv && (
+        {showDemoMarker && (
           <g transform={`translate(${demoX}, ${demoY})`} className="cursor-pointer">
             <title>
               Isolated DEMO Replay Alert: {demoMarkerLabel} ({DEMO_LAT}°N, {DEMO_LNG}°E)
@@ -1082,7 +1067,7 @@ export function HyderabadMap({
       {!mobile && (
         <div
           className={`absolute right-2.5 z-10 pointer-events-none px-2 py-1 rounded-md bg-light-surface/90 dark:bg-dark-surface/90 border border-light-border dark:border-dark-border text-[9.5px] font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted flex items-center gap-1.5 shadow-sm ${
-            HAS_MAPS_KEY && !tv ? 'top-11' : 'top-2.5'
+            HAS_MAPS_KEY ? 'top-11' : 'top-2.5'
           }`}
         >
           <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
