@@ -34,13 +34,14 @@ type BatchPolicy struct {
 }
 
 type Envelope struct {
-	dataset     domain.Dataset
-	t0          time.Time
-	cutoff      time.Time
-	scheduledAt time.Time
-	startedAt   time.Time
-	collectedAt time.Time
-	simulation  *wire.SimulationManifest
+	dataset        domain.Dataset
+	catalogVersion string
+	t0             time.Time
+	cutoff         time.Time
+	scheduledAt    time.Time
+	startedAt      time.Time
+	collectedAt    time.Time
+	simulation     *wire.SimulationManifest
 }
 
 type CandidateFacts struct {
@@ -158,13 +159,14 @@ func ValidateEnvelope(
 	}
 
 	return Envelope{
-		dataset:     policy.ExpectedDataset,
-		t0:          t0,
-		cutoff:      policy.Cutoff,
-		scheduledAt: scheduledAt,
-		startedAt:   startedAt,
-		collectedAt: collectedAt,
-		simulation:  simulation,
+		dataset:        policy.ExpectedDataset,
+		catalogVersion: batch.CatalogVersion,
+		t0:             t0,
+		cutoff:         policy.Cutoff,
+		scheduledAt:    scheduledAt,
+		startedAt:      startedAt,
+		collectedAt:    collectedAt,
+		simulation:     simulation,
 	}, nil
 }
 
