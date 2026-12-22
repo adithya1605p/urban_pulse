@@ -1,0 +1,43 @@
+{
+  "catalogVersion": "collector-fixture-v1",
+  "t0": "2026-12-22T03:30:00Z",
+  "stations": [
+    {
+      "id": "OAQ:999999",
+      "sourceLocationId": 999999,
+      "name": "Fictional collector fixture",
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "mappingStatus": "PENDING",
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:999999",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 1,
+          "hourly": {
+            "version": "fixture-v1",
+            "allowedIntervalsSeconds": [3600],
+            "minimumCoverage": 1,
+            "nativeIntervalVerified": true
+          }
+        }
+      }
+    }
+  ],
+  "sensors": [
+    {
+      "id": "OAQ-SENSOR:999999",
+      "stationId": "OAQ:999999",
+      "sourceSensorId": 999999,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "ug/m3",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    }
+  ]
+}
