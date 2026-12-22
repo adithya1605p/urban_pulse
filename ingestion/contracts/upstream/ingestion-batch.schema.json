@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hyderabad-environmental-monitor:ingestion-batch:1.0.0",
+  "title": "Collector-to-processor candidate batch (v1.0.0)",
+  "description": "UTF-8 JSON before gzip compression. One homogeneous LIVE or DEMO batch. Backend performs final validation, time checks, normalized conversion, idempotency, aggregation and alerts; schema alone cannot enforce referential integrity, interval ordering or batch/candidate ID equality.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion","batchId","jobId","jobType","dataset","t0","scheduledAt","startedAt","collectedAt","catalogVersion","responses","outcomes","records"],
+  "properties": {
+    "schemaVersion": {"const":"1.0.0"},
+    "batchId": {"type":"string","minLength":1},
+    "jobId": {"type":"string","minLength":1,"description":"Logical sweep/run ID. Multiple batch attempt IDs may refer to same job."},
+    "jobType": {"enum":["SCHEDULED_COLLECT","RECONCILE","SCHEDULED_NOISE","SIMULATION_REPLAY"]},
+    "dataset": {"enum":["LIVE","DEMO"]},
+    "t0": {"$ref":"#/$defs/utc"},
+    "scheduledAt": {"$ref":"#/$defs/utc"},
+    "startedAt": {"$ref":"#/$defs/utc"},
+    "collectedAt": {"$ref":"#/$defs/utc"},
+    "catalogVersion": {"type":"string","minLength":1},
+    "responses": {"type":"array","items":{"$ref":"#/$defs/rawResponse"}},
+    "outcomes": {"type":"array","items":{"$ref":"#/$defs/fetchOutcome"}},
+    "records": {"type":"array","items":{"$ref":"#/$defs/candidate"}},
+    "simulation": {"$ref":"#/$defs/simulationManifest"}
+  },
+  "allOf": [
+    {
+      "if":{"properties":{"dataset":{"const":"LIVE"}}},
+      "then":{
+        "properties":{"jobType":{"enum":["SCHEDULED_COLLECT","RECONCILE"]},"records":{"items":{"$ref":"#/$defs/liveCandidate"}}},
+        "not":{"required":["simulation"]}
+      },
+      "else":{
+        "required":["simulation"],
+        "properties":{"jobType":{"enum":["SCHEDULED_NOISE","SIMULATION_REPLAY"]},"responses":{"maxItems":0},"outcomes":{"maxItems":0},"records":{"items":{"$ref":"#/$defs/demoCandidate"}}}
+      }
+    }
+  ],
+  "$defs": {
+    "utc":{"type":"string","format":"date-time","pattern":"Z$","description":"UTC RFC3339 timestamp; no local-time-only values."},
+    "nullableUtc":{"anyOf":[{"$ref":"#/$defs/utc"},{"type":"null"}]},
+    "metric":{"enum":["pm25","pm10","co","no","no2","nox","o3","so2","temperature","humidity","wind_speed","wind_direction","noise"],"description":"AQI is derived by Go backend, not a collector candidate."},
+    "nullableMetric":{"anyOf":[{"$ref":"#/$defs/metric"},{"type":"null"}]},
+    "scenario":{"enum":["NORMAL_NOISE","NORMAL","NOISE_BREACH","POLLUTION_SPIKE","PERSISTENT_BREACH","RECOVERY","MISSING","OUTAGE","DUPLICATE","CORRECTION","DELAYED","INVALID"]},
+    "rawResponse":{
+      "type":"object","additionalProperties":false,
+      "required":["responseRef","locationId","sensorId","endpoint","windowStart","windowEnd","page","receivedAt","httpStatus","body","bodyTruncated"],
+      "properties":{
+        "responseRef":{"type":"string","minLength":1},
+        "locationId":{"type":"integer","minimum":1},
+        "sensorId":{"type":"integer","minimum":1},
+        "endpoint":{"const":"measurements"},
+        "windowStart":{"$ref":"#/$defs/utc"},"windowEnd":{"$ref":"#/$defs/utc"},
+        "page":{"type":"integer","minimum":1},
+        "receivedAt":{"$ref":"#/$defs/utc"},
+        "httpStatus":{"type":["integer","null"],"minimum":100,"maximum":599,"description":"Null when transport failed before an HTTP response."},
+        "body":{"type":["string","null"],"description":"Original UTF-8 source response as string, never API credentials. Null if unavailable/over configured body limit."},
+        "bodyTruncated":{"type":"boolean"},
+        "bodySha256":{"type":["string","null"],"pattern":"^[0-9a-fA-F]{64}$"},
+        "headers":{"type":"object","additionalProperties":false,"properties":{"content-type":{"type":"string"},"x-ratelimit-remaining":{"type":"string"},"x-ratelimit-reset":{"type":"string"},"retry-after":{"type":"string"}}},
+        "errorCode":{"type":["string","null"]}
+      },
+      "allOf":[{"if":{"properties":{"bodyTruncated":{"const":true}}},"then":{"properties":{"body":{"type":"null"}}}}]
+    },
+    "fetchOutcome":{
+      "type":"object","additionalProperties":false,"required":["locationId","sensorId","windowStart","windowEnd","status","pages","results"],
+      "properties":{
+        "locationId":{"type":"integer","minimum":1},"sensorId":{"type":"integer","minimum":1},"windowStart":{"$ref":"#/$defs/utc"},"windowEnd":{"$ref":"#/$defs/utc"},
+        "status":{"enum":["COMPLETE","NO_RESULTS","PARTIAL","ERROR"]},"pages":{"type":"integer","minimum":0},"results":{"type":"integer","minimum":0},"reason":{"type":["string","null"]}
+      }
+    },
+    "candidate":{
+      "type":"object","additionalProperties":false,
+      "required":["stationId","sensorId","metric","dataset","sourceKind","provider","value","unit","periodStart","periodEnd","measuredAt","collectedAt","scheduledAt","candidateStatus"],
+      "properties":{
+        "stationId":{"type":"string","minLength":1},"sensorId":{"type":"string","minLength":1},"metric":{"$ref":"#/$defs/nullableMetric"},
+        "dataset":{"enum":["LIVE","DEMO"]},"sourceKind":{"enum":["OBSERVED","SIMULATED"]},"provider":{"enum":["OpenAQ","SIMULATOR"]},
+        "value":{"type":["number","null"],"description":"Raw original numeric value or null. Do not repair/cap actual values."},"unit":{"type":["string","null"]},
+        "periodStart":{"$ref":"#/$defs/nullableUtc"},"periodEnd":{"$ref":"#/$defs/nullableUtc"},"measuredAt":{"$ref":"#/$defs/nullableUtc"},
+        "collectedAt":{"$ref":"#/$defs/utc"},"scheduledAt":{"$ref":"#/$defs/utc"},
+        "sourceLocationId":{"type":["integer","null"],"minimum":1},"sourceSensorId":{"type":["integer","null"],"minimum":1},"sourceParameterId":{"type":["integer","null"],"minimum":1},"sourceParameterName":{"type":["string","null"]},
+        "responseRef":{"type":["string","null"]},"resultIndex":{"type":["integer","null"],"minimum":0},
+        "flags":{"type":["boolean","null"],"description":"Source hasFlags only; full flag info retained in raw body."},"coverage":{"type":["object","null"],"description":"Provider coverage object exactly as returned, not inferred coverage."},
+        "runId":{"type":"string","minLength":1},"scenario":{"$ref":"#/$defs/scenario"},"seed":{"type":"string","minLength":1},"generatorVersion":{"type":"string","minLength":1},"targetStationId":{"type":["string","null"]},
+        "candidateStatus":{"enum":["EXTRACTED","MISSING_VALUE","FLAGGED","UNSUPPORTED","INVALID_TIME","OUT_OF_SCOPE"]},"reason":{"type":["string","null"]}
+      },
+      "allOf":[{"if":{"properties":{"candidateStatus":{"const":"EXTRACTED"}}},"then":{"properties":{"metric":{"$ref":"#/$defs/metric"},"value":{"type":"number"},"unit":{"type":"string","minLength":1},"periodStart":{"$ref":"#/$defs/utc"},"periodEnd":{"$ref":"#/$defs/utc"},"measuredAt":{"$ref":"#/$defs/utc"}}}}]
+    },
+    "liveCandidate":{
+      "allOf":[{"$ref":"#/$defs/candidate"},{"type":"object","required":["sourceLocationId","sourceSensorId","sourceParameterId","sourceParameterName","responseRef","resultIndex","flags","coverage"],
+        "properties":{"stationId":{"pattern":"^OAQ:[0-9]+$"},"sensorId":{"pattern":"^OAQ-SENSOR:[0-9]+$"},"dataset":{"const":"LIVE"},"sourceKind":{"const":"OBSERVED"},"provider":{"const":"OpenAQ"},"sourceLocationId":{"type":"integer","minimum":1},"sourceSensorId":{"type":"integer","minimum":1},"responseRef":{"type":"string","minLength":1},"resultIndex":{"type":"integer","minimum":0}},
+        "not":{"anyOf":[{"required":["runId"]},{"required":["scenario"]},{"required":["seed"]},{"required":["generatorVersion"]},{"required":["targetStationId"]}]}
+      }]
+    },
+    "demoCandidate":{
+      "allOf":[{"$ref":"#/$defs/candidate"},{"type":"object","required":["runId","scenario","seed","generatorVersion","targetStationId"],
+        "properties":{"stationId":{"pattern":"^DEMO:"},"sensorId":{"pattern":"^DEMO-SENSOR:"},"dataset":{"const":"DEMO"},"sourceKind":{"const":"SIMULATED"},"provider":{"const":"SIMULATOR"},"sourceLocationId":{"type":"null"},"sourceSensorId":{"type":"null"},"sourceParameterId":{"type":"null"},"sourceParameterName":{"type":"null"},"responseRef":{"type":"null"},"resultIndex":{"type":"null"},"flags":{"type":"null"},"coverage":{"type":"null"}}
+      }]
+    },
+    "simulationManifest":{
+      "type":"object","additionalProperties":false,"required":["runId","scenario","seed","generatorVersion","periodStart","periodEnd","intervalSeconds","expectedSampleCount","generationStatus","requestNotification"],
+      "properties":{
+        "runId":{"type":"string","minLength":1},"scenario":{"$ref":"#/$defs/scenario"},"seed":{"type":"string","minLength":1},"generatorVersion":{"type":"string","minLength":1},
+        "periodStart":{"$ref":"#/$defs/utc"},"periodEnd":{"$ref":"#/$defs/utc"},"intervalSeconds":{"type":"integer","enum":[60,3600]},"expectedSampleCount":{"type":"integer","minimum":0},
+        "generationStatus":{"enum":["GENERATED","REJECTED"]},"requestNotification":{"type":"boolean"},"targetWardId":{"type":["string","null"]},"reason":{"type":["string","null"]},
+        "expectedGaps":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["sensorId","periodStart","periodEnd","reason"],"properties":{"sensorId":{"type":"string"},"periodStart":{"$ref":"#/$defs/utc"},"periodEnd":{"$ref":"#/$defs/utc"},"reason":{"type":"string"}}}}
+      },
+      "allOf":[{"if":{"properties":{"scenario":{"const":"NORMAL_NOISE"}}},"then":{"properties":{"intervalSeconds":{"const":3600},"requestNotification":{"const":false}}}}]
+    }
+  }
+}
