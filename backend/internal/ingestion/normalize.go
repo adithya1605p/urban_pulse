@@ -78,7 +78,7 @@ func NormalizeValue(
 
 		switch rawUnit {
 
-		case "degC", "°C":
+		case "degC", "°C", "c":
 
 		case "degF", "°F":
 			value = (value - 32) * (5.0 / 9.0)

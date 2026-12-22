@@ -68,6 +68,8 @@ func NewDraft(id int64, location json.RawMessage, pages []json.RawMessage) (Draf
 				ParameterID: p.ID, ParameterName: p.Name, RawUnit: p.Units}
 			if LiveMetric(p.Name) {
 				sensor.Metric = p.Name
+			} else if p.Name == "relativehumidity" && p.Units == "%" {
+				sensor.Metric = "humidity"
 			}
 			draft.Sensors = append(draft.Sensors, sensor)
 		}

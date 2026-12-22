@@ -44,6 +44,14 @@ func TestNormalizeValue(t *testing.T) {
 			wantUnit: domain.UnitCelsius,
 		},
 		{
+			name:     "OpenAQ temperature in Celsius",
+			metric:   domain.MetricTemperature,
+			value:    29.5,
+			rawUnit:  "c",
+			expected: 29.5,
+			wantUnit: domain.UnitCelsius,
+		},
+		{
 			name:     "negative temperature",
 			metric:   domain.MetricTemperature,
 			value:    -5,

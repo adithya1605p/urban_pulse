@@ -41,3 +41,16 @@ func TestReviewDraftCannotStartCollection(t *testing.T) {
 		t.Fatal("accepted duplicate sensor")
 	}
 }
+
+func TestHumidityKeepsProviderIdentity(t *testing.T) {
+	location := json.RawMessage(`{"results":[{"id":42,"name":"Fixture"}]}`)
+	page := json.RawMessage(`{"results":[{"id":8,"parameter":{"id":98,"name":"relativehumidity","units":"%"}}]}`)
+	draft, err := NewDraft(42, location, []json.RawMessage{page})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sensor := draft.Sensors[0]
+	if sensor.Metric != "humidity" || sensor.ParameterName != "relativehumidity" || sensor.RawUnit != "%" {
+		t.Fatal("humidity mapping lost source identity")
+	}
+}
