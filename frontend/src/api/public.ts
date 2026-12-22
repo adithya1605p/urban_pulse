@@ -2,7 +2,16 @@ export const METRICS = {
   aqi: 'AQI',
   pm25: 'PM₂.₅',
   pm10: 'PM₁₀',
+  co: 'Carbon monoxide (CO)',
+  no: 'Nitric oxide (NO)',
+  no2: 'Nitrogen dioxide (NO₂)',
+  nox: 'Nitrogen oxides (NOₓ)',
+  o3: 'Ozone (O₃)',
+  so2: 'Sulfur dioxide (SO₂)',
   temperature: 'Temperature',
+  humidity: 'Relative humidity',
+  wind_speed: 'Wind speed',
+  wind_direction: 'Wind direction',
 } as const;
 
 export type PublicMetric = keyof typeof METRICS;
@@ -156,7 +165,7 @@ export function formatReading(value: Reading | null | undefined) {
   if (value == null || value.value == null || (value.quality !== 'VALID' && value.quality !== 'STALE')) {
     return 'Unavailable';
   }
-  const units: Record<string, string> = { 'ug/m3': 'µg/m³', degC: '°C', index: '' };
+  const units: Record<string, string> = { 'ug/m3': 'µg/m³', degC: '°C', percent: '%', deg: '°', index: '' };
   const unit = units[value.unit] ?? value.unit;
   return `${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value.value)}${unit ? ` ${unit}` : ''}`;
 }
