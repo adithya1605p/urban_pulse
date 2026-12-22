@@ -19,6 +19,7 @@ func clearEnv(t *testing.T) {
 		"LIVE_CATALOG_PATH",
 		"TELEMETRY_TABLE",
 		"LOCAL_AUTH_ACCOUNTS_PATH",
+		"AUTH_TABLE",
 		"TRUSTED_PROXY_CIDRS",
 	}
 
@@ -223,5 +224,25 @@ func TestAuthConfig(t *testing.T) {
 	t.Setenv("LOCAL_AUTH_ACCOUNTS_PATH", ".local/accounts.json")
 	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "APP_ENV=local") {
 		t.Fatalf("local accounts file must be refused in dev, got %v", err)
+	}
+
+	clearEnv(t)
+	t.Setenv("APP_ENV", "dev")
+	t.Setenv("HTTP_ADDR", "0.0.0.0:8080")
+	t.Setenv("APP_ORIGIN", "https://urbanpulse.example")
+	t.Setenv("AUTH_TABLE", "urbanpulse-dev-auth")
+	cfg, err = Load()
+	if err != nil || cfg.AuthTable != "urbanpulse-dev-auth" {
+		t.Fatalf("dev auth table = %+v, %v", cfg, err)
+	}
+	t.Setenv("AUTH_TABLE", "bad table!")
+	if _, err := Load(); err == nil {
+		t.Fatal("invalid AUTH_TABLE must be rejected")
+	}
+
+	clearEnv(t)
+	t.Setenv("AUTH_TABLE", "urbanpulse-dev-auth")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "APP_ENV=dev") {
+		t.Fatalf("AUTH_TABLE must be refused in local, got %v", err)
 	}
 }

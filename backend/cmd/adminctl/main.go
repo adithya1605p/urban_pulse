@@ -23,7 +23,7 @@ func main() {
 }
 
 const usage = "usage: urbanpulse-admin validate-catalog <catalog.json> | verify-live-archive <catalog.json> <batch.json.gz> | " +
-	"seed --accounts <file> --username <name> --role ADMIN|WARD_OPERATOR [--ward <id> --catalog <catalog.json>] [--password-stdin]"
+	"seed --accounts <file>|--auth-table <table> --username <name> --role ADMIN|WARD_OPERATOR [--ward <id> --catalog <catalog.json>] [--password-stdin]"
 
 func run(args []string, stdin io.Reader, out, errOut io.Writer) error {
 	if len(args) > 0 && args[0] == "seed" {

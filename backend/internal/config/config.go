@@ -23,6 +23,9 @@ type Config struct {
 	// LocalAuthAccountsPath enables local sign-in from a hashed accounts
 	// file written by adminctl seed. APP_ENV=local only.
 	LocalAuthAccountsPath string
+	// AuthTable is the DynamoDB auth table that enables durable sign-in.
+	// APP_ENV=dev only.
+	AuthTable string
 	// TrustedProxyCIDRs is a validated comma-separated list of edge
 	// networks whose X-Forwarded-For is believed for rate limiting.
 	TrustedProxyCIDRs string
@@ -42,6 +45,9 @@ func Load() (Config, error) {
 		cfg.LocalCatalogPath = os.Getenv("LOCAL_CATALOG_PATH")
 		cfg.LocalIngestionDir = os.Getenv("LOCAL_INGESTION_DIR")
 		cfg.LocalAuthAccountsPath = os.Getenv("LOCAL_AUTH_ACCOUNTS_PATH")
+		if os.Getenv("AUTH_TABLE") != "" {
+			return Config{}, fmt.Errorf("AUTH_TABLE requires APP_ENV=dev")
+		}
 
 	case "dev":
 		if os.Getenv("LOCAL_CATALOG_PATH") != "" {
@@ -56,6 +62,10 @@ func Load() (Config, error) {
 		cfg.TelemetryTable = os.Getenv("TELEMETRY_TABLE")
 		if (cfg.CloudCatalogPath == "") != (cfg.TelemetryTable == "") {
 			return Config{}, fmt.Errorf("LIVE_CATALOG_PATH and TELEMETRY_TABLE must be configured together")
+		}
+		cfg.AuthTable = os.Getenv("AUTH_TABLE")
+		if cfg.AuthTable != "" && !validTableName(cfg.AuthTable) {
+			return Config{}, fmt.Errorf("invalid AUTH_TABLE")
 		}
 
 	default:
@@ -183,4 +193,19 @@ func parseTrustedProxies(value string) ([]netip.Prefix, error) {
 		prefixes = append(prefixes, prefix.Masked())
 	}
 	return prefixes, nil
+}
+
+// validTableName follows DynamoDB's table naming rules.
+func validTableName(name string) bool {
+	if len(name) < 3 || len(name) > 255 {
+		return false
+	}
+	for _, r := range name {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '_', r == '-', r == '.':
+		default:
+			return false
+		}
+	}
+	return true
 }

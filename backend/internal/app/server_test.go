@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/adithya1605p/urban_pulse/internal/adapter/memory"
 	"github.com/adithya1605p/urban_pulse/internal/config"
 	"github.com/adithya1605p/urban_pulse/internal/health"
 	httptransport "github.com/adithya1605p/urban_pulse/internal/transport/http"
@@ -102,5 +103,21 @@ func TestConfigureAuthLocalAccountsFile(t *testing.T) {
 	dev := config.Config{AppEnv: "dev", AppOrigin: "https://urbanpulse.example", LocalAuthAccountsPath: "ignored"}
 	if options, err := configureAuth(context.Background(), dev, logger); err != nil || options != nil {
 		t.Fatal("dev must never fall back to the memory auth store")
+	}
+}
+
+func TestDevAuthUsesProductionCookie(t *testing.T) {
+	logger := slog.New(slog.DiscardHandler)
+	cfg := config.Config{AppEnv: "dev", AppOrigin: "https://urbanpulse.example", AuthTable: "urbanpulse-dev-auth",
+		TrustedProxyCIDRs: "10.42.1.0/24"}
+	options, err := devAuthOptions(memory.NewAuthStore(), cfg, logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if options.CookieName != httptransport.ProductionSessionCookie || !options.SecureCookie || len(options.TrustedProxies) != 1 {
+		t.Fatalf("dev must use the __Host- Secure cookie behind the edge: %+v", options)
+	}
+	if options, err := configureAuth(context.Background(), config.Config{AppEnv: "dev", AppOrigin: cfg.AppOrigin}, logger); err != nil || options != nil {
+		t.Fatalf("dev without AUTH_TABLE must keep sign-in disabled: %v %v", options, err)
 	}
 }
