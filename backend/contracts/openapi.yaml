@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: UrbanPulse public API
+  version: 0.1.0-proposed
+  description: >-
+    Proposed first public-query contract. The DTO names and null semantics are
+    implemented locally but remain subject to frontend and data-owner sign-off.
+    LIVE data is returned only when an approved canonical reading or derived
+    hourly bucket exists. Seed stations may be returned with pending status.
+servers:
+  - url: /api/v1
+paths:
+  /public/stations:
+    get:
+      operationId: listPublicStations
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+        - name: runId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Station registry projection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /public/overview:
+    get:
+      operationId: getPublicOverview
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+        - $ref: '#/components/parameters/Metric'
+        - $ref: '#/components/parameters/Window'
+        - name: stationId
+          in: query
+          schema: { type: string }
+        - name: runId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Bulk public overview projection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /public/stations/{stationId}/readings:
+    get:
+      operationId: getStationReadings
+      parameters:
+        - name: stationId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/Dataset'
+        - $ref: '#/components/parameters/Metric'
+        - $ref: '#/components/parameters/Window'
+        - name: from
+          in: query
+          description: Inclusive UTC hour boundary. Supply with to instead of window.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Exclusive UTC hour boundary. Supply with from instead of window.
+          schema: { type: string, format: date-time }
+        - name: runId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Bounded hourly history with explicit gaps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    Dataset:
+      name: dataset
+      in: query
+      schema: { type: string, enum: [LIVE, DEMO], default: LIVE }
+    Metric:
+      name: metric
+      in: query
+      schema: { type: string, default: aqi }
+    Window:
+      name: window
+      in: query
+      schema: { type: string, enum: [1h, 6h, 24h, 7d], default: 1h }
+  responses:
+    BadRequest:
+      description: Invalid or incompatible query
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Unknown station
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        fieldErrors:
+          type: object
+          additionalProperties: { type: string }
+    Station:
+      type: object
+      required: [id, name, provider, latitude, longitude, coordinateSource, wardId, mappingStatus, inventoryStatus, coverage, enabled, dataset, metrics, lastMeasuredAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        provider: { type: string }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        coordinateSource: { type: string }
+        wardId: { type: string, nullable: true }
+        mappingStatus: { type: string }
+        inventoryStatus: { type: string }
+        coverage: { type: string }
+        enabled: { type: boolean }
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        metrics:
+          type: array
+          items: { type: string }
+        lastMeasuredAt: { type: string, format: date-time, nullable: true }
+    Reading:
+      type: object
+      required: [id, stationId, wardId, metric, value, unit, dataset, sourceKind, provider, measuredAt, ingestedAt, quality]
+      properties:
+        id: { type: string }
+        stationId: { type: string }
+        wardId: { type: string, nullable: true }
+        metric: { type: string }
+        value: { type: number, nullable: true }
+        unit: { type: string }
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        sourceKind: { type: string, enum: [OBSERVED, DERIVED, SIMULATED] }
+        provider: { type: string }
+        measuredAt: { type: string, format: date-time, nullable: true }
+        ingestedAt: { type: string, format: date-time, nullable: true }
+        quality: { type: string, enum: [VALID, STALE, MISSING, INVALID] }
+        reason: { type: string }
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        runId: { type: string }
+        windowMinutes: { type: integer }
+        coverageFraction: { type: number }
+    StationMetric:
+      type: object
+      required: [stationId, reading]
+      properties:
+        stationId: { type: string }
+        reading: { allOf: [{ $ref: '#/components/schemas/Reading' }], nullable: true }
+        reason: { type: string }
+    Coverage:
+      type: object
+      required: [seedStationCount, scopeLabel, asOf, t0, boundaryVersion]
+      properties:
+        seedStationCount: { type: integer }
+        verifiedStationCount: { type: integer, nullable: true }
+        enabledStationCount: { type: integer, nullable: true }
+        freshReportingStationCount: { type: integer, nullable: true }
+        validSelectedMetricStationCount: { type: integer, nullable: true }
+        insideVerifiedBoundaryCount: { type: integer, nullable: true }
+        outsideVerifiedBoundaryCount: { type: integer, nullable: true }
+        mappingPendingStationCount: { type: integer, nullable: true }
+        verifiedWardCount: { type: integer, nullable: true }
+        wardsWithMeasuredStationCount: { type: integer, nullable: true }
+        scopeLabel: { type: string }
+        asOf: { type: string, format: date-time, nullable: true }
+        t0: { type: string, format: date-time, nullable: true }
+        boundaryVersion: { type: string, nullable: true }
+        windowStart: { type: string, format: date-time, nullable: true }
+        windowEnd: { type: string, format: date-time, nullable: true }
+    StationsResponse:
+      type: object
+      required: [dataset, stations, asOf]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        stations: { type: array, items: { $ref: '#/components/schemas/Station' } }
+        asOf: { type: string, format: date-time, nullable: true }
+    OverviewResponse:
+      type: object
+      required: [dataset, serverTime, stations, station, readings, stationMetrics, coverage, advisories, legend]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        serverTime: { type: string, format: date-time }
+        stations: { type: array, items: { $ref: '#/components/schemas/Station' } }
+        station: { allOf: [{ $ref: '#/components/schemas/Station' }], nullable: true }
+        readings: { type: array, items: { $ref: '#/components/schemas/Reading' } }
+        stationMetrics: { type: array, items: { $ref: '#/components/schemas/StationMetric' } }
+        coverage: { $ref: '#/components/schemas/Coverage' }
+        advisories: { type: array, items: {} }
+        legend: { type: object, additionalProperties: true }
+    ReadingPoint:
+      type: object
+      required: [periodStart, periodEnd, reading]
+      properties:
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        reading: { allOf: [{ $ref: '#/components/schemas/Reading' }], nullable: true }
+        reason: { type: string }
+    HistoryResponse:
+      type: object
+      required: [dataset, stationId, metric, unit, periodStart, periodEnd, points]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        stationId: { type: string }
+        metric: { type: string }
+        unit: { type: string }
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        points: { type: array, items: { $ref: '#/components/schemas/ReadingPoint' } }
