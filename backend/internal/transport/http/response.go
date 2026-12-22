@@ -6,9 +6,10 @@ import (
 )
 
 type ErrorResponse struct {
-	Code      string `json:"code"`
-	Message   string `json:"message"`
-	RequestID string `json:"requestId"`
+	Code        string            `json:"code"`
+	Message     string            `json:"message"`
+	RequestID   string            `json:"requestId"`
+	FieldErrors map[string]string `json:"fieldErrors,omitempty"`
 }
 
 func writeJSON(
@@ -37,5 +38,17 @@ func writeError(
 		RequestID: RequestID(r),
 	}
 
+	writeJSON(w, status, response)
+}
+
+func writeFieldError(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	code string,
+	message string,
+	field string,
+) {
+	response := ErrorResponse{Code: code, Message: message, RequestID: RequestID(r), FieldErrors: map[string]string{field: message}}
 	writeJSON(w, status, response)
 }

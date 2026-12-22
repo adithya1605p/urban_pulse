@@ -9,8 +9,10 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/adithya1605p/urban_pulse/internal/adapter/memory"
 	"github.com/adithya1605p/urban_pulse/internal/config"
 	"github.com/adithya1605p/urban_pulse/internal/health"
+	"github.com/adithya1605p/urban_pulse/internal/query"
 	httptransport "github.com/adithya1605p/urban_pulse/internal/transport/http"
 )
 
@@ -21,10 +23,19 @@ func RunAPI(
 ) error {
 
 	healthService := health.NewService(nil)
+	readingStore, err := memory.NewReadingStore(48)
+	if err != nil {
+		return fmt.Errorf("initialize local reading store: %w", err)
+	}
+	publicService, err := query.NewSeedService(readingStore, time.Now)
+	if err != nil {
+		return fmt.Errorf("initialize public catalog: %w", err)
+	}
 
 	router := httptransport.NewRouter(
 		logger,
 		healthService,
+		publicService,
 	)
 
 	server := &http.Server{

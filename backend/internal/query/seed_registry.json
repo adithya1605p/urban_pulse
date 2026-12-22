@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryVersion": "hyderabad-seed-2026-12-21",
+  "region": "Hyderabad-region CPCB-listed stations",
+  "status": "PENDING_AUTHENTICATED_METADATA_VERIFICATION",
+  "stationCount": 14,
+  "source": {
+    "stationList": "https://app.cpcbccr.com/ccr_docs/caaqms_list_All_India.pdf",
+    "coordinateType": "CPCB reference coordinate; verify against OpenAQ location metadata before mapping",
+    "locationLookup": "https://api.openaq.org/v3/locations/{openaqLocationId}",
+    "sensorLookup": "https://api.openaq.org/v3/locations/{openaqLocationId}/sensors"
+  },
+  "instructions": "Seed locations only. Do not infer that the stations are active, each has every metric, or all are within current municipal boundaries. Fetch authorized metadata, licence and sensor IDs. wardId remains null until point-in-polygon mapping against verified versioned ward geometry. CPCB codes and OpenAQ IDs are different namespaces.",
+  "stations": [
+    {"stationId":"OAQ:5599","openaqLocationId":5599,"cpcbCode":"199","name":"Bollaram Industrial Area","latitude":17.5409,"longitude":78.3585,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:5623","openaqLocationId":5623,"cpcbCode":"262","name":"Central University","latitude":17.4601,"longitude":78.3344,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:344103","openaqLocationId":344103,"cpcbCode":"5596","name":"ECIL Kapra","latitude":17.4704,"longitude":78.5670,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:5645","openaqLocationId":5645,"cpcbCode":"251","name":"ICRISAT Patancheru","latitude":17.5184,"longitude":78.2788,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:5624","openaqLocationId":5624,"cpcbCode":"275","name":"IDA Pashamylaram","latitude":17.5317,"longitude":78.2189,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:344144","openaqLocationId":344144,"cpcbCode":"5597","name":"IITH Kandi","latitude":17.5857,"longitude":78.1262,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:346258","openaqLocationId":346258,"cpcbCode":"5604","name":"Kokapet","latitude":17.3936,"longitude":78.3392,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:344104","openaqLocationId":344104,"cpcbCode":"5599","name":"Kompally Municipal Office","latitude":17.5449,"longitude":78.4869,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:344142","openaqLocationId":344142,"cpcbCode":"5600","name":"Nacharam_TSIIC IALA","latitude":17.4294,"longitude":78.5694,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:352465","openaqLocationId":352465,"cpcbCode":"5595","name":"New Malakpet","latitude":17.3721,"longitude":78.5086,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:346257","openaqLocationId":346257,"cpcbCode":"5602","name":"Ramachandrapuram","latitude":17.5285,"longitude":78.2862,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:5647","openaqLocationId":5647,"cpcbCode":"294","name":"Sanathnagar","latitude":17.4559,"longitude":78.4332,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:344140","openaqLocationId":344140,"cpcbCode":"5598","name":"Somajiguda","latitude":17.4171,"longitude":78.4574,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"},
+    {"stationId":"OAQ:407","openaqLocationId":407,"cpcbCode":"298","name":"Zoo Park","latitude":17.3497,"longitude":78.4514,"wardId":null,"mappingStatus":"PENDING","enabled":false,"status":"PENDING_METADATA"}
+  ]
+}

@@ -9,8 +9,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/adithya1605p/urban_pulse/internal/health"
+	"github.com/adithya1605p/urban_pulse/internal/query"
 )
 
 func testLogger() *slog.Logger {
@@ -214,5 +216,59 @@ func TestOversizedRequest(t *testing.T) {
 			"expected status 413, got %d",
 			response.Code,
 		)
+	}
+}
+
+func TestPublicOverviewRouteUsesPendingSeedProjection(t *testing.T) {
+	publicService, err := query.NewSeedService(nil, func() time.Time {
+		return time.Date(2026, 12, 22, 6, 15, 0, 0, time.UTC)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := NewRouter(testLogger(), health.NewService(nil), publicService)
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/public/overview?metric=aqi", nil)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("expected public overview 200, got %d: %s", response.Code, response.Body.String())
+	}
+	var body struct {
+		Selected       any   `json:"station"`
+		Stations       []any `json:"stations"`
+		StationMetrics []struct {
+			Reading any    `json:"reading"`
+			Reason  string `json:"reason"`
+		} `json:"stationMetrics"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Selected != nil || len(body.Stations) != 14 || len(body.StationMetrics) != 14 {
+		t.Fatalf("unexpected overview body: %+v", body)
+	}
+	if body.StationMetrics[0].Reading != nil || body.StationMetrics[0].Reason != "METHOD_NOT_APPROVED" {
+		t.Fatalf("expected explicit AQI unavailability: %+v", body.StationMetrics[0])
+	}
+}
+
+func TestPublicRouteRejectsInvalidDataset(t *testing.T) {
+	publicService, err := query.NewSeedService(nil, time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := NewRouter(testLogger(), health.NewService(nil), publicService)
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/public/stations?dataset=UNKNOWN", nil)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", response.Code)
+	}
+	var body ErrorResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Code != "INVALID_QUERY" || body.FieldErrors["dataset"] == "" {
+		t.Fatalf("unexpected validation error: %+v", body)
 	}
 }
