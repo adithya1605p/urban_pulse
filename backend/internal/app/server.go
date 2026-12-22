@@ -24,13 +24,14 @@ func RunAPI(
 ) error {
 
 	healthService := health.NewService(nil)
-	publicService, check, err := configurePublicQuery(ctx, cfg)
+	publicService, check, stopRuntime, err := configurePublicQuery(ctx, cfg, logger)
 	if err != nil {
 		return fmt.Errorf("initialize public catalog: %w", err)
 	}
 	if check != nil {
 		healthService = health.NewService(check)
 	}
+	defer stopRuntime()
 
 	router := httptransport.NewRouter(
 		logger,
@@ -109,21 +110,27 @@ func RunAPI(
 	return nil
 }
 
-func publicQueryService(cfg config.Config) (*query.Service, error) {
+func publicQueryService(cfg config.Config, logger *slog.Logger) (*query.Service, func(), error) {
 	if cfg.AppEnv != "local" {
 		// Keep cloud preview probes available while durable dependencies are pending.
-		return nil, nil
+		return nil, func() {}, nil
 	}
 	if cfg.LocalCatalogPath == "" {
-		return query.NewSeedService(nil, time.Now)
+		service, err := query.NewSeedService(nil, time.Now)
+		return service, func() {}, err
 	}
 	project, err := catalog.LoadProjectFile(cfg.LocalCatalogPath)
 	if err != nil {
-		return nil, err
+		return nil, func() {}, err
 	}
 	store, err := memory.NewReadingStore(48)
 	if err != nil {
-		return nil, err
+		return nil, func() {}, err
 	}
-	return query.NewCatalogService(project, store, time.Now)
+	service, err := query.NewCatalogService(project, store, time.Now)
+	if err != nil {
+		return nil, func() {}, err
+	}
+	stop := startLocalArchiveRuntime(cfg.LocalIngestionDir, project, store, logger)
+	return service, stop, nil
 }

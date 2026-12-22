@@ -11,13 +11,14 @@ import (
 )
 
 type Config struct {
-	AppEnv           string
-	HTTPAddr         string
-	AppOrigin        string
-	LogLevel         slog.Level
-	LocalCatalogPath string
-	CloudCatalogPath string
-	TelemetryTable   string
+	AppEnv            string
+	HTTPAddr          string
+	AppOrigin         string
+	LogLevel          slog.Level
+	LocalCatalogPath  string
+	LocalIngestionDir string
+	CloudCatalogPath  string
+	TelemetryTable    string
 }
 
 func Load() (Config, error) {
@@ -32,6 +33,7 @@ func Load() (Config, error) {
 		cfg.HTTPAddr = envOr("HTTP_ADDR", "127.0.0.1:8080")
 		cfg.AppOrigin = envOr("APP_ORIGIN", "http://localhost:5173")
 		cfg.LocalCatalogPath = os.Getenv("LOCAL_CATALOG_PATH")
+		cfg.LocalIngestionDir = os.Getenv("LOCAL_INGESTION_DIR")
 
 	case "dev":
 		if os.Getenv("LOCAL_CATALOG_PATH") != "" {

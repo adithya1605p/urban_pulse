@@ -15,7 +15,8 @@ import (
 )
 
 func TestDevFailsClosedWithoutDurablePublicData(t *testing.T) {
-	publicService, err := publicQueryService(config.Config{AppEnv: "dev"})
+	publicService, stop, err := publicQueryService(config.Config{AppEnv: "dev"}, slog.New(slog.DiscardHandler))
+	defer stop()
 	if err != nil {
 		t.Fatal(err)
 	}
