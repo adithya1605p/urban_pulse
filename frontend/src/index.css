@@ -136,3 +136,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Compact always-on value labels beside station circles on the map. */
+.leaflet-tooltip.urbanpulse-value-label {
+  padding: 0 4px;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: none;
+  color: #102c35;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.leaflet-tooltip.urbanpulse-value-label::before { display: none; }
