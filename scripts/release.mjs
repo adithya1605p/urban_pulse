@@ -179,6 +179,9 @@ export function collectorEnv(s) {
   return { Variables: env };
 }
 
+/** Maintenance input that lets completed hours close even when collection pauses. */
+export const recomputeInput = { kind: 'RECOMPUTE_DIRTY_HOURS' };
+
 /** EventBridge Scheduler target input; the <aws.scheduler.*> tokens are substituted by Scheduler. */
 export const schedulerInput = {
   type: 'scheduled-sweep',
@@ -215,6 +218,7 @@ export function pipelinePolicies(s) {
     }] },
     'scheduler-role-policy.json': { Version: '2012-10-17', Statement: [
       { Sid: 'InvokeCollector', Effect: 'Allow', Action: 'lambda:InvokeFunction', Resource: [arn('lambda', 'function:urbanpulse-dev-collector'), arn('lambda', 'function:urbanpulse-dev-collector:*')] },
+      { Sid: 'InvokeHourlyRecompute', Effect: 'Allow', Action: 'lambda:InvokeFunction', Resource: [arn('lambda', 'function:urbanpulse-dev-processor'), arn('lambda', 'function:urbanpulse-dev-processor:*')] },
     ] },
   };
 }
@@ -361,6 +365,7 @@ function main() {
   const collector = collectorEnv(s);
   if (collector) fs.writeFileSync(path.join(out, 'collector-env.json'), JSON.stringify(collector, null, 2) + '\n');
   fs.writeFileSync(path.join(out, 'scheduler-input.json'), JSON.stringify(schedulerInput, null, 2) + '\n');
+  fs.writeFileSync(path.join(out, 'recompute-input.json'), JSON.stringify(recomputeInput) + '\n');
   const policies = pipelinePolicies(s);
   if (policies) {
     fs.mkdirSync(path.join(out, 'iam'));

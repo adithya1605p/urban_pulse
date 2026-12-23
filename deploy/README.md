@@ -168,6 +168,10 @@ The release also contains `urbanpulse-collector.zip`, `urbanpulse-processor.zip`
    `urbanpulse-dev-scheduler-role`, retries 2. **Create it disabled.** Enable it only after a
    reviewed LIVE catalog is in the layer.
 
+8. **Hourly recompute**: a second schedule in the same group, `cron(15,45 * * * ? *)` UTC, targets
+   `urbanpulse-dev-processor` with `recompute-input.json` (`{"kind":"RECOMPUTE_DIRTY_HOURS"}`) and the
+   same scheduler role. It closes completed hours (100 per run) even when collection pauses.
+
 A duplicate or retried delivery for the same half-hour returns `SKIPPED_DUPLICATE` without
 calling OpenAQ: the collector holds a per-tick lease under `leases/live/` and never
 overwrites an archive under `raw/live/`.
