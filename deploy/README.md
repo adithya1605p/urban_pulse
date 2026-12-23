@@ -136,3 +136,38 @@ sudo ln -sfn /opt/urbanpulse/api/releases/<previous> /opt/urbanpulse/api/current
 
 Roll back the API and its catalog together. The Nginx access log records
 the method, path, status and timing; it omits query strings and cookies.
+
+## 7. The data pipeline (collector and processor Lambdas)
+
+The release also contains `urbanpulse-collector.zip`, `urbanpulse-processor.zip`,
+`catalog-layer.zip` (only when `DEPLOY_LIVE_CATALOG_FILE` is set), `collector-env.json`,
+`processor-env.json`, `scheduler-input.json` and `iam/*.json`, once `DEPLOY_DATA_BUCKET`,
+`DEPLOY_DATA_BUCKET_OWNER`, `DEPLOY_RAW_QUEUE_ARN` and `DEPLOY_AWS_ACCOUNT_ID` are set.
+
+1. **SSM**: create a SecureString at `DEPLOY_OPENAQ_KEY_PARAMETER`
+   (default `/urbanpulse/dev/source/openaq-key`). Paste the key in the console yourself.
+   It never goes into `.env` values that are copied, Lambda env, Git or the release.
+2. **S3**: private bucket, Block Public Access on, versioning on, SSE-S3, owner enforced.
+3. **SQS**: `urbanpulse-dev-raw-dlq`, then `urbanpulse-dev-raw-queue` with a 720 s visibility
+   timeout and a redrive to the DLQ after 5 receives. Its access policy allows
+   `s3.amazonaws.com` to send, conditioned on the bucket ARN and account.
+4. **S3 event notification**: `s3:ObjectCreated:*` with prefix `raw/live/` and suffix `.json.gz`
+   to the raw queue.
+5. **Roles**: create `urbanpulse-dev-collector-role` and `urbanpulse-dev-processor-role`
+   (trusted entity Lambda) with the inline policies `iam/collector-role-policy.json` and
+   `iam/processor-role-policy.json`, plus `urbanpulse-dev-scheduler-role` with the trust
+   `iam/scheduler-role-trust.json` and the policy `iam/scheduler-role-policy.json`.
+6. **Lambdas** (runtime `provided.al2023`, architecture matching `DEPLOY_ARCH`, no VPC):
+   - `urbanpulse-dev-collector`: upload `urbanpulse-collector.zip`, 512 MB, 840 s timeout,
+     the catalog layer, environment from `collector-env.json`, reserved concurrency 1.
+   - `urbanpulse-dev-processor`: upload `urbanpulse-processor.zip`, 120 s timeout,
+     environment from `processor-env.json`, SQS trigger on the raw queue with batch size 1
+     and "report batch item failures" on.
+7. **Scheduler**: group `urbanpulse-dev-schedules`, schedule `cron(0,30 * * * ? *)` in UTC with
+   a flexible window off, target the collector, input `scheduler-input.json`, role
+   `urbanpulse-dev-scheduler-role`, retries 2. **Create it disabled.** Enable it only after a
+   reviewed LIVE catalog is in the layer.
+
+A duplicate or retried delivery for the same half-hour returns `SKIPPED_DUPLICATE` without
+calling OpenAQ: the collector holds a per-tick lease under `leases/live/` and never
+overwrites an archive under `raw/live/`.
