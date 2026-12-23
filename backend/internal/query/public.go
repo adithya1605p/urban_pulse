@@ -173,14 +173,26 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 		return httpdto.OverviewResponse{}, err
 	}
 	start := end.Add(-window)
-	hoursPerStation := int(window / time.Hour)
+	// The 1h view shows each station's latest completed hour that has a value,
+	// looking back at most latestLookback. Sources publish late, so the hour
+	// ending now is usually still empty. The reading carries its own period
+	// and is marked STALE past the reference's staleAfterSeconds.
+	latest := window == time.Hour && metric.IsRawMetric()
+	readStart := start
+	if latest && !s.t0.IsZero() {
+		readStart = maxTime(end.Add(-latestLookback), s.t0)
+		if readStart.After(start) {
+			readStart = start
+		}
+	}
+	hoursPerStation := int(end.Sub(readStart) / time.Hour)
 	offsets := make(map[string]int)
 	var keys []domain.DirtyHour
 	if s.hours != nil && metric.IsRawMetric() && !s.t0.IsZero() && !start.Before(s.t0) {
 		for _, station := range s.stations {
 			if reference, exists := station.References[metric]; exists {
 				offsets[station.ID] = len(keys)
-				keys = appendHourKeys(keys, reference.SensorID, metric, start, end)
+				keys = appendHourKeys(keys, reference.SensorID, metric, readStart, end)
 			}
 		}
 	}
@@ -198,7 +210,13 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 		if offset, exists := offsets[station.ID]; exists {
 			hourly = statuses[offset : offset+hoursPerStation]
 		}
-		reading, reason := s.windowMetric(station, metric, start, end, now, hourly)
+		var reading *httpdto.Reading
+		var reason string
+		if latest && len(hourly) > 0 {
+			reading, reason = s.latestHour(station, metric, end, now, hourly)
+		} else {
+			reading, reason = s.windowMetric(station, metric, start, end, now, hourly)
+		}
 		item := httpdto.StationMetric{StationID: station.ID, Reading: reading}
 		if reason != "" {
 			item.Reason = stringPtr(reason)
@@ -366,6 +384,27 @@ func (s *Service) windowMetric(station Station, metric domain.Metric, start, end
 		reading.Reason = &reason
 	}
 	return reading, reason
+}
+
+// latestLookback bounds how far back the 1h view searches for a value.
+const latestLookback = 6 * time.Hour
+
+// latestHour walks hourly statuses (oldest first, ending at end) from newest to
+// oldest and returns the first hour with a reading. When none has one, it
+// reports why the newest hour is empty.
+func (s *Service) latestHour(station Station, metric domain.Metric, end, now time.Time, hourly []ports.HourRead) (*httpdto.Reading, string) {
+	var newestReason string
+	for i := len(hourly) - 1; i >= 0; i-- {
+		hourEnd := end.Add(-time.Duration(len(hourly)-1-i) * time.Hour)
+		reading, reason := s.windowMetric(station, metric, hourEnd.Add(-time.Hour), hourEnd, now, hourly[i:i+1])
+		if reading != nil {
+			return reading, reason
+		}
+		if i == len(hourly)-1 {
+			newestReason = reason
+		}
+	}
+	return nil, newestReason
 }
 
 func appendHourKeys(keys []domain.DirtyHour, sensorID string, metric domain.Metric, start, end time.Time) []domain.DirtyHour {
