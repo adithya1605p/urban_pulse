@@ -38,7 +38,7 @@ systemctl enable urbanpulse-api.service >/dev/null
 systemctl restart urbanpulse-api.service
 
 for _ in $(seq 1 20); do
-  if curl -fsS -o /dev/null http://127.0.0.1:8080/healthz; then
+  if curl -fs -o /dev/null http://127.0.0.1:8080/healthz; then
     echo "urbanpulse-api $version is live"
     readyz=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/readyz || true)
     echo "readyz: $readyz (503 until the telemetry table and catalog are configured)"

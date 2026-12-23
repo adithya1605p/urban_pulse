@@ -43,7 +43,7 @@ systemctl restart urbanpulse-web.service
 
 healthy=no
 for _ in $(seq 1 20); do
-  if curl -fsS -o /dev/null http://127.0.0.1:3000/healthz; then healthy=yes; break; fi
+  if curl -fs -o /dev/null http://127.0.0.1:3000/healthz; then healthy=yes; break; fi
   sleep 0.5
 done
 [[ $healthy == yes ]] || { echo "urbanpulse-web did not become healthy; see: journalctl -u urbanpulse-web -n 50" >&2; exit 1; }
