@@ -53,7 +53,7 @@ export default function StationMap({ stations, values, metric, selected, onSelec
 
   useEffect(() => {
     if (!container.current || map.current) return;
-    map.current = L.map(container.current, { center: HYDERABAD, zoom: 11, scrollWheelZoom: false });
+    map.current = L.map(container.current, { center: HYDERABAD, zoom: 11, scrollWheelZoom: true, wheelPxPerZoomLevel: 120, zoomSnap: 0.5 });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
