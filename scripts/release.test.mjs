@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { apiEnv, apiInstancePolicy, parseEnv, processorEnv, render, resolveSettings, webEnv } from './release.mjs';
+import { apiEnv, apiInstancePolicy, collectorEnv, parseEnv, pipelinePolicies, processorEnv, render, resolveSettings, schedulerInput, webEnv } from './release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = { DEPLOY_AWS_REGION: 'ap-south-1', DEPLOY_PUBLIC_FQDN: 'UrbanPulse.Example.org', DEPLOY_API_PRIVATE_IP: '10.42.2.10' };
@@ -70,4 +70,25 @@ test('nginx templates render completely', () => {
   assert.match(edge, /location \^~ \/api\/v1\/ \{\n\s+proxy_pass http:\/\/urbanpulse_api;/);
   assert.match(edge, /server 10\.42\.2\.10:8080;/);
   assert.throws(() => render('${MISSING}', {}));
+});
+
+test('collector env and pipeline policies are scoped to the project', () => {
+  const pipeline = { ...base, DEPLOY_AWS_ACCOUNT_ID: '123456789012', DEPLOY_DATA_BUCKET: 'urbanpulse-dev-data-x', DEPLOY_DATA_BUCKET_OWNER: '123456789012',
+    DEPLOY_RAW_QUEUE_ARN: 'arn:aws:sqs:ap-south-1:123456789012:urbanpulse-dev-raw-queue', DEPLOY_LIVE_CATALOG_FILE: 'ingestion/testdata/catalog.fixture.json' };
+  const { settings, problems } = resolveSettings(pipeline);
+  assert.deepEqual(problems, []);
+  const env = collectorEnv(settings).Variables;
+  assert.equal(env.OPENAQ_KEY_PARAMETER, '/urbanpulse/dev/source/openaq-key');
+  assert.equal(env.LIVE_CATALOG_PATH, '/opt/catalog/catalog.fixture.json');
+  assert.ok(!Object.keys(env).some((k) => k === 'OPENAQ_API_KEY'), 'the key value never goes into Lambda env');
+  const policies = pipelinePolicies(settings);
+  const collector = JSON.stringify(policies['collector-role-policy.json']);
+  assert.match(collector, /parameter\/urbanpulse\/dev\/source\/openaq-key/);
+  assert.ok(!collector.includes('dynamodb'), 'collector gets no DynamoDB access');
+  assert.ok(!collector.includes('"*"'), 'no wildcard resources');
+  const processor = JSON.stringify(policies['processor-role-policy.json']);
+  assert.ok(!processor.includes('ssm') && !processor.includes('urbanpulse-dev-auth'), 'processor never sees the key or auth table');
+  assert.equal(schedulerInput.scheduledAt, '<aws.scheduler.scheduled-time>');
+  assert.equal(pipelinePolicies(resolveSettings(base).settings), null);
+  assert.ok(resolveSettings({ ...pipeline, DEPLOY_RAW_QUEUE_ARN: 'not-an-arn' }).problems.length > 0);
 });

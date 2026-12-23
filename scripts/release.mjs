@@ -10,6 +10,9 @@
 //   urbanpulse-api-<v>.tar.gz   private instance: API, admin CLI, api.env, unit, installer
 //   urbanpulse-web-<v>.tar.gz   public instance: web server, dist, web.env, Nginx, unit, installer
 //   urbanpulse-processor.zip    Lambda bootstrap; processor-env.json when DEPLOY_DATA_BUCKET is set
+//   urbanpulse-collector.zip    Lambda bootstrap; collector-env.json when DEPLOY_DATA_BUCKET is set
+//   iam/*.json                  least-privilege role policies when DEPLOY_AWS_ACCOUNT_ID is set
+//   scheduler-input.json        EventBridge Scheduler target input for the city sweep
 //   urbanpulse-catalog-layer.zip when DEPLOY_LIVE_CATALOG_FILE is set (mounted at /opt/catalog)
 //
 // Only DEPLOY_* keys are read for rendering. The OpenAQ key is never copied
@@ -88,6 +91,7 @@ export function resolveSettings(env) {
     tlsCert: env.DEPLOY_TLS_CERT || '',
     tlsKey: env.DEPLOY_TLS_KEY || '',
     accountId: env.DEPLOY_AWS_ACCOUNT_ID || '',
+    openaqKeyParameter: env.DEPLOY_OPENAQ_KEY_PARAMETER || '/urbanpulse/dev/source/openaq-key',
   };
   const problems = [];
   if (!['amd64', 'arm64'].includes(s.arch)) problems.push('DEPLOY_ARCH must be amd64 or arm64');
@@ -98,6 +102,9 @@ export function resolveSettings(env) {
   for (const [name, value] of [['DEPLOY_AUTH_TABLE', s.authTable], ['DEPLOY_TELEMETRY_TABLE', s.telemetryTable], ['DEPLOY_OPS_TABLE', s.opsTable]]) {
     if (!tablePattern.test(value)) problems.push(`${name} is not a valid DynamoDB table name`);
   }
+  if (!/^\/[A-Za-z0-9_.\-/]+$/.test(s.openaqKeyParameter)) problems.push('DEPLOY_OPENAQ_KEY_PARAMETER must be an SSM parameter name starting with /');
+  if (s.dataBucket && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(s.dataBucket)) problems.push('DEPLOY_DATA_BUCKET is not a valid bucket name');
+  if (s.rawQueueArn && !/^arn:aws:sqs:[a-z0-9-]+:\d{12}:[A-Za-z0-9_-]+$/.test(s.rawQueueArn)) problems.push('DEPLOY_RAW_QUEUE_ARN is not an SQS queue ARN');
   if (s.accountId && !/^\d{12}$/.test(s.accountId)) problems.push('DEPLOY_AWS_ACCOUNT_ID must be 12 digits');
   if (!['debug', 'info', 'warn', 'error'].includes(s.logLevel)) problems.push('DEPLOY_LOG_LEVEL must be debug, info, warn or error');
   if (s.catalogFile) {
@@ -163,6 +170,52 @@ export function processorEnv(s) {
   };
   if (s.catalogName) env.LIVE_CATALOG_PATH = `/opt/catalog/${s.catalogName}`;
   return { Variables: env };
+}
+
+export function collectorEnv(s) {
+  if (!s.dataBucket) return null;
+  const env = { DATA_BUCKET: s.dataBucket, DATA_BUCKET_OWNER: s.dataBucketOwner, OPENAQ_KEY_PARAMETER: s.openaqKeyParameter, LOG_LEVEL: s.logLevel };
+  if (s.catalogName) env.LIVE_CATALOG_PATH = `/opt/catalog/${s.catalogName}`;
+  return { Variables: env };
+}
+
+/** EventBridge Scheduler target input; the <aws.scheduler.*> tokens are substituted by Scheduler. */
+export const schedulerInput = {
+  type: 'scheduled-sweep',
+  scheduledAt: '<aws.scheduler.scheduled-time>',
+  scheduleArn: '<aws.scheduler.schedule-arn>',
+  executionId: '<aws.scheduler.execution-id>',
+  attempt: '<aws.scheduler.attempt-number>',
+};
+
+/** Least-privilege policies for the Lambda-side roles. Needs account, bucket and queue. */
+export function pipelinePolicies(s) {
+  if (!s.accountId || !s.dataBucket || !s.rawQueueArn) return null;
+  const arn = (service, resource) => `arn:aws:${service}:${s.region}:${s.accountId}:${resource}`;
+  const table = (name) => arn('dynamodb', `table/${name}`);
+  const bucket = `arn:aws:s3:::${s.dataBucket}`;
+  const logs = (fn) => ({ Sid: 'OwnLogs', Effect: 'Allow', Action: ['logs:CreateLogStream', 'logs:PutLogEvents'], Resource: arn('logs', `log-group:/aws/lambda/${fn}:log-stream:*`) });
+  return {
+    'collector-role-policy.json': { Version: '2012-10-17', Statement: [
+      { Sid: 'SourceKey', Effect: 'Allow', Action: 'ssm:GetParameter', Resource: arn('ssm', `parameter${s.openaqKeyParameter}`) },
+      { Sid: 'RawOutput', Effect: 'Allow', Action: 's3:PutObject', Resource: `${bucket}/raw/live/*` },
+      { Sid: 'TickLease', Effect: 'Allow', Action: ['s3:PutObject', 's3:GetObject'], Resource: `${bucket}/leases/live/*` },
+      logs('urbanpulse-dev-collector'),
+    ] },
+    'processor-role-policy.json': { Version: '2012-10-17', Statement: [
+      { Sid: 'ReceiveRaw', Effect: 'Allow', Action: ['sqs:ReceiveMessage', 'sqs:DeleteMessage', 'sqs:GetQueueAttributes'], Resource: s.rawQueueArn },
+      { Sid: 'ReadRaw', Effect: 'Allow', Action: ['s3:GetObject', 's3:GetObjectVersion'], Resource: `${bucket}/raw/live/*` },
+      { Sid: 'ProcessData', Effect: 'Allow', Action: ['dynamodb:GetItem', 'dynamodb:BatchGetItem', 'dynamodb:Query', 'dynamodb:PutItem', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem', 'dynamodb:ConditionCheckItem'], Resource: [table(s.telemetryTable), table(s.opsTable)] },
+      logs('urbanpulse-dev-processor'),
+    ] },
+    'scheduler-role-trust.json': { Version: '2012-10-17', Statement: [{
+      Effect: 'Allow', Principal: { Service: 'scheduler.amazonaws.com' }, Action: 'sts:AssumeRole',
+      Condition: { StringEquals: { 'aws:SourceAccount': s.accountId, 'aws:SourceArn': arn('scheduler', 'schedule-group/urbanpulse-dev-schedules') } },
+    }] },
+    'scheduler-role-policy.json': { Version: '2012-10-17', Statement: [
+      { Sid: 'InvokeCollector', Effect: 'Allow', Action: 'lambda:InvokeFunction', Resource: [arn('lambda', 'function:urbanpulse-dev-collector'), arn('lambda', 'function:urbanpulse-dev-collector:*')] },
+    ] },
+  };
 }
 
 /** Least-privilege policy for the API instance role. */
@@ -250,6 +303,9 @@ function main() {
   run('go', ['build', '-trimpath', '-ldflags=-s -w', '-o', bootstrap, './cmd/processor'], { cwd: backend, env: goEnv });
   run('go', ['run', './cmd/packlambda', bootstrap, path.join(out, 'urbanpulse-processor.zip')], { cwd: backend });
   fs.rmSync(bootstrap);
+  run('go', ['build', '-trimpath', '-tags', 'lambda.norpc', '-ldflags=-s -w', '-o', bootstrap, './cmd/collector-lambda'], { cwd: path.join(root, 'ingestion'), env: goEnv });
+  run('go', ['run', './cmd/packlambda', bootstrap, path.join(out, 'urbanpulse-collector.zip')], { cwd: backend });
+  fs.rmSync(bootstrap);
 
   // Frontend: frozen install, checks, build with only allowlisted VITE_ values.
   const frontend = path.join(root, 'frontend');
@@ -301,6 +357,14 @@ function main() {
 
   const policy = apiInstancePolicy(s);
   if (policy) fs.writeFileSync(path.join(out, 'api-instance-policy.json'), JSON.stringify(policy, null, 2) + '\n');
+  const collector = collectorEnv(s);
+  if (collector) fs.writeFileSync(path.join(out, 'collector-env.json'), JSON.stringify(collector, null, 2) + '\n');
+  fs.writeFileSync(path.join(out, 'scheduler-input.json'), JSON.stringify(schedulerInput, null, 2) + '\n');
+  const policies = pipelinePolicies(s);
+  if (policies) {
+    fs.mkdirSync(path.join(out, 'iam'));
+    for (const [name, doc] of Object.entries(policies)) fs.writeFileSync(path.join(out, 'iam', name), JSON.stringify(doc, null, 2) + '\n');
+  }
   const processor = processorEnv(s);
   if (processor) fs.writeFileSync(path.join(out, 'processor-env.json'), JSON.stringify(processor, null, 2) + '\n');
 
@@ -311,7 +375,7 @@ function main() {
     fs.rmSync(dir, { recursive: true });
     bundles.push(name);
   }
-  const topFiles = fs.readdirSync(out).filter((f) => f !== 'SHA256SUMS').sort();
+  const topFiles = walk(out).filter((f) => f !== 'SHA256SUMS').sort();
   writeSums(out, topFiles);
   fs.writeFileSync(path.join(root, 'release', 'LATEST'), version + '\n');
   console.log(`\nrelease ${version} ready in ${path.relative(root, out)}:`);
