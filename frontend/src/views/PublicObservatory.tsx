@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { BrandMark } from '../components/PublicHeader';
 import {
   formatReading, formatTime, getHistory, getOverview, METRICS, reasonLabel,
-  type PublicMetric, type PublicWindow, type Station,
+  type PublicMetric, type PublicWindow,
 } from '../api/public';
 import { usePublicQuery } from '../api/usePublicQuery';
 import { useSession } from '../api/useSession';
 import { AccountControl, roleLabel } from '../components/AccountControl';
+import StationMap, { type StationValue } from '../components/StationMap';
 
 const panel = 'rounded-2xl border border-light-border bg-light-surface p-5 dark:border-dark-border dark:bg-dark-surface';
 const muted = 'text-light-on-surface-muted dark:text-dark-on-surface-muted';
@@ -19,38 +20,6 @@ type Route = keyof typeof routes;
 function currentRoute(): Route | null {
   const hash = window.location.hash.slice(1);
   return !hash ? 'overview' : Object.hasOwn(routes, hash) ? hash as Route : null;
-}
-
-function StationPlot({ stations, selected, onSelect }: {
-  stations: Station[]; selected: string; onSelect: (id: string) => void;
-}) {
-  const points = stations.flatMap(station => station.latitude === null || station.longitude === null
-    ? [] : [{ station, lat: station.latitude, lng: station.longitude }]);
-  const latitudes = points.map(point => point.lat);
-  const longitudes = points.map(point => point.lng);
-  const south = Math.min(...latitudes);
-  const north = Math.max(...latitudes);
-  const west = Math.min(...longitudes);
-  const east = Math.max(...longitudes);
-  const position = (value: number, min: number, max: number) => min === max ? 50 : 8 + (value - min) / (max - min) * 84;
-
-  return (
-    <section className={panel} aria-labelledby="station-map">
-      <h2 id="station-map" className="text-lg font-semibold">Station locations</h2>
-      <p className={muted}>Station coordinates, including reference locations awaiting verification.</p>
-      {points.length === 0 ? <p className="mt-3">No station coordinates are available.</p> : (
-        <div className="relative mt-4 h-64 rounded-xl border border-light-border bg-light-muted dark:border-dark-border dark:bg-dark-muted sm:h-85">
-          <span className={`absolute left-3 top-2 ${muted}`}>North ↑</span>
-          {points.map(({ station, lat, lng }) => (
-            <button type="button" key={station.id} title={station.name} aria-label={station.name}
-              aria-pressed={station.id === selected} onClick={() => onSelect(station.id)}
-              style={{ top: `${position(north - lat, 0, north - south)}%`, left: `${position(lng, west, east)}%` }}
-              className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-light-on-surface bg-light-surface shadow-sm aria-pressed:z-10 aria-pressed:bg-light-primary dark:border-dark-on-surface dark:bg-dark-surface dark:aria-pressed:bg-dark-primary" />
-          ))}
-        </div>
-      )}
-    </section>
-  );
 }
 
 export default function PublicObservatory() {
@@ -82,10 +51,17 @@ export default function PublicObservatory() {
   const station = stations.find(station => station.id === selected);
   const selection = overview.data?.stationMetrics.find(item => item.stationId === selected);
   const { windowStart, windowEnd } = overview.data?.coverage ?? {};
+  const latestView = windowSize === '1h';
+  // The 1h view shows each station's latest published hour, so its history
+  // spans the six hours the API searches rather than the single nominal hour.
+  const historyStart = latestView && windowEnd
+    ? new Date(Date.parse(windowEnd) - 6 * 3600_000).toISOString().replace('.000Z', 'Z') : windowStart;
   const historyRequest = useCallback((signal: AbortSignal) => {
-    if (!station || metric === 'aqi' || !windowStart || !windowEnd) return Promise.resolve([]);
-    return getHistory(station.id, metric, windowStart, windowEnd, signal);
-  }, [station?.id, metric, windowStart, windowEnd]);
+    if (!station || metric === 'aqi' || !historyStart || !windowEnd) return Promise.resolve([]);
+    return getHistory(station.id, metric, historyStart, windowEnd, signal);
+  }, [station?.id, metric, historyStart, windowEnd]);
+  const values = useMemo(() => Object.fromEntries((data?.stationMetrics ?? []).map(item =>
+    [item.stationId, { reading: item.reading, reason: item.reason } satisfies StationValue])), [data]);
   const showHistory = Boolean(station && metric !== 'aqi' && windowStart && windowEnd && route !== 'compare');
   const history = usePublicQuery(showHistory ? historyRequest : null);
   const tableStations = route === 'compare' ? stations.filter(item => compare.includes(item.id)) : stations;
@@ -132,6 +108,8 @@ export default function PublicObservatory() {
             <p>Station values summarize original OpenAQ observations over completed hours in India Standard Time.</p>
             <p>Reference stations may lack verified metadata, sensor coverage, or a ward assignment. Compare readings over the same metric and window.</p>
             <p>Missing values, stale readings and partial coverage are marked in the station table.</p>
+            <p>The 1h view shows each station's latest published hour, at most six hours old. Sources publish about 90 minutes late, and readings older than three hours are marked stale.</p>
+            <p>Map colours are indicative, using CPCB National AQI concentration breakpoints for single pollutants. The official AQI is not computed yet. Map data © OpenStreetMap contributors.</p>
           </section>
         ) : (
           <>
@@ -168,15 +146,20 @@ export default function PublicObservatory() {
                     : <><strong>{data.coverage.enabledStationCount}</strong> enabled</>}</p>
                   <p className={muted}>{data.coverage.t0 ? `LIVE start time: ${formatTime(data.coverage.t0)}`
                     : 'The map shows reference locations. Live readings will appear after sensor verification and collection begin.'}</p>
-                  {windowStart && windowEnd && <p className={muted}>{formatTime(windowStart)} to {formatTime(windowEnd)}</p>}
+                  {windowStart && windowEnd && (latestView
+                    ? <p className={muted}>Latest published hour for each station, up to six hours before {formatTime(windowEnd)}. Sources publish about 90 minutes late; each reading shows its own hour.</p>
+                    : <p className={muted}>{formatTime(windowStart)} to {formatTime(windowEnd)}</p>)}
                 </section>
-                {(route === 'overview' || route === 'map') && <StationPlot stations={stations} selected={selected} onSelect={setSelected} />}
+                {(route === 'overview' || route === 'map') && <StationMap stations={stations} values={values} metric={metric}
+                  selected={selected} onSelect={setSelected} className={panel} mutedClass={muted} />}
                 {station && (
                   <section className={panel} aria-labelledby="selected-station">
                     <h2 id="selected-station" className="text-xl font-semibold">{station.name}</h2>
                     <p className={muted}>{station.id} · {station.wardId ? `Ward ${station.wardId}` : 'Ward assignment unavailable'}</p>
                     <p className="mt-3 text-2xl font-semibold">{formatReading(selection?.reading)}</p>
                     <p>{reasonLabel(selection?.reason || selection?.reading?.reason)}</p>
+                    {selection?.reading?.periodStart && selection.reading.periodEnd &&
+                      <p className={muted}>Hour {formatTime(selection.reading.periodStart)} to {formatTime(selection.reading.periodEnd)}</p>}
                     {selection?.reading?.measuredAt && <p className={muted}>Last contribution {formatTime(selection.reading.measuredAt)}</p>}
                     {selection?.reading?.coverageFraction != null && <p className={muted}>{Math.round(selection.reading.coverageFraction * 100)}% covered</p>}
                   </section>
@@ -212,12 +195,13 @@ export default function PublicObservatory() {
                   <section className={panel} aria-labelledby="station-list">
                     <h2 id="station-list" className="text-lg font-semibold">{route === 'compare' ? 'Common-window readings' : 'Station readings'}</h2>
                     <div className="mt-3 overflow-x-auto"><table className="w-full text-left">
-                      <thead><tr><th scope="col">Station</th><th scope="col">{METRICS[metric]}</th><th scope="col">Status</th></tr></thead>
+                      <thead><tr><th scope="col">Station</th><th scope="col">{METRICS[metric]}</th>{latestView && <th scope="col">Hour ending</th>}<th scope="col">Status</th></tr></thead>
                       <tbody>{tableStations.map(item => {
                         const summary = data.stationMetrics.find(value => value.stationId === item.id);
                         return <tr key={item.id} className="border-t border-light-border dark:border-dark-border">
                           <th scope="row" className="py-2 pr-3 font-medium"><button className="text-left underline" type="button" onClick={() => setSelected(item.id)}>{item.name}</button></th>
                           <td className="pr-3">{formatReading(summary?.reading)}</td>
+                          {latestView && <td className="pr-3">{summary?.reading?.periodEnd ? formatTime(summary.reading.periodEnd) : '—'}</td>}
                           <td>{reasonLabel(summary?.reason || summary?.reading?.reason) || (summary?.reading?.quality === 'VALID' ? 'Valid' : 'Unavailable')}</td>
                         </tr>;
                       })}</tbody>

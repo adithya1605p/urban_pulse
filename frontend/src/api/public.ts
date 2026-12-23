@@ -24,6 +24,8 @@ export interface Reading {
   quality: 'VALID' | 'STALE' | 'MISSING' | 'INVALID';
   coverageFraction?: number;
   reason?: string;
+  periodStart?: string;
+  periodEnd?: string;
 }
 
 export interface Station {
@@ -87,7 +89,9 @@ function reading(value: unknown): value is Reading {
     (value.measuredAt === null || time(value.measuredAt)) &&
     (value.quality === 'VALID' || value.quality === 'STALE' || value.quality === 'INVALID' || value.quality === 'MISSING') &&
     (value.coverageFraction === undefined || (number(value.coverageFraction) && value.coverageFraction >= 0 && value.coverageFraction <= 1)) &&
-    (value.reason === undefined || text(value.reason));
+    (value.reason === undefined || text(value.reason)) &&
+    (value.periodStart === undefined || time(value.periodStart)) &&
+    (value.periodEnd === undefined || time(value.periodEnd));
 }
 
 function station(value: unknown): value is Station {
