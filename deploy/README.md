@@ -48,7 +48,7 @@ the browser bundle.
 
 Set the `DEPLOY_*` block in the root `.env` (template in `.env.example`).
 At minimum: `DEPLOY_AWS_REGION`, `DEPLOY_PUBLIC_FQDN`,
-`DEPLOY_API_PRIVATE_IP`, `DEPLOY_FRONT_PUBLIC_HOST` and `DEPLOY_SSH_KEY`.
+`DEPLOY_API_PRIVATE_IP`, `DEPLOY_FRONT_PUBLIC_HOST`, `DEPLOY_SSH_KEY_FRONT` and `DEPLOY_SSH_KEY_API` (or one shared `DEPLOY_SSH_KEY`).
 Check it:
 
 ```sh
