@@ -44,8 +44,8 @@ func TestOverviewHasNoImplicitStationOrObservation(t *testing.T) {
 		t.Fatalf("unexpected station projection sizes: %d %d", len(response.Stations), len(response.StationMetrics))
 	}
 	for _, metric := range response.StationMetrics {
-		if metric.Reading != nil || metric.Reason == nil || *metric.Reason != "METHOD_NOT_APPROVED" {
-			t.Fatalf("AQI must remain unavailable: %+v", metric)
+		if metric.Reading != nil || metric.Reason == nil || *metric.Reason != "METADATA_PENDING" {
+			t.Fatalf("AQI must stay unavailable without verified stations: %+v", metric)
 		}
 	}
 }

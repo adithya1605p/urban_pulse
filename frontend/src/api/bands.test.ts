@@ -36,3 +36,11 @@ describe('bandFor', () => {
 test('legend ranges cover every category', () => {
   expect(legendFor('pm25').map(row => row.range)).toEqual(['0–30', '30–60', '60–90', '90–120', '120–250', '> 250']);
 });
+
+test('AQI uses the official index categories without a unit', () => {
+  const index = (value: number): Reading => ({ value, unit: 'index', measuredAt: null, quality: 'VALID' });
+  expect(bandFor('aqi', index(50))?.label).toBe('Good');
+  expect(bandFor('aqi', index(150))?.label).toBe('Moderate');
+  expect(bandFor('aqi', index(450))?.label).toBe('Severe');
+  expect(legendFor('aqi').at(-1)?.range).toBe('> 400');
+});

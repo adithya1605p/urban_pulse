@@ -32,6 +32,8 @@ type Reading struct {
 	BoundaryVersion   *string           `json:"boundaryVersion,omitempty"`
 	CoverageFraction  *float64          `json:"coverageFraction,omitempty"`
 	SampleCount       *int              `json:"sampleCount,omitempty"`
+	// DominantPollutant names the pollutant that sets an AQI value.
+	DominantPollutant *domain.Metric    `json:"dominantPollutant,omitempty"`
 }
 
 type Station struct {

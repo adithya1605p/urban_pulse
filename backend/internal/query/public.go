@@ -185,7 +185,13 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 			readStart = start
 		}
 	}
+	isAQI := metric == domain.MetricAQI
+	if isAQI {
+		start = end.Add(-aggregate.AQIWindow)
+		readStart = maxTime(start, s.t0)
+	}
 	hoursPerStation := int(end.Sub(readStart) / time.Hour)
+	aqiOffsets := make(map[string]map[domain.Metric]int)
 	offsets := make(map[string]int)
 	var keys []domain.DirtyHour
 	if s.hours != nil && metric.IsRawMetric() && !s.t0.IsZero() && !start.Before(s.t0) {
@@ -193,6 +199,19 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 			if reference, exists := station.References[metric]; exists {
 				offsets[station.ID] = len(keys)
 				keys = appendHourKeys(keys, reference.SensorID, metric, readStart, end)
+			}
+		}
+	}
+	if isAQI && s.hours != nil && !s.t0.IsZero() && readStart.Before(end) {
+		for _, station := range s.stations {
+			for _, pollutant := range aggregate.AQIPollutants {
+				if reference, exists := station.References[pollutant]; exists {
+					if aqiOffsets[station.ID] == nil {
+						aqiOffsets[station.ID] = make(map[domain.Metric]int)
+					}
+					aqiOffsets[station.ID][pollutant] = len(keys)
+					keys = appendHourKeys(keys, reference.SensorID, pollutant, readStart, end)
+				}
 			}
 		}
 	}
@@ -212,7 +231,13 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 		}
 		var reading *httpdto.Reading
 		var reason string
-		if latest && len(hourly) > 0 {
+		if isAQI {
+			series := make(map[domain.Metric][]ports.HourRead)
+			for pollutant, offset := range aqiOffsets[station.ID] {
+				series[pollutant] = statuses[offset : offset+hoursPerStation]
+			}
+			reading, reason = s.aqiMetric(station, start, end, now, series)
+		} else if latest && len(hourly) > 0 {
 			reading, reason = s.latestHour(station, metric, end, now, hourly)
 		} else {
 			reading, reason = s.windowMetric(station, metric, start, end, now, hourly)
@@ -239,10 +264,6 @@ func (s *Service) Overview(ctx context.Context, dataset domain.Dataset, stationI
 	coverage := s.coverage(metrics, now)
 	coverage.WindowStart, coverage.WindowEnd = &start, &end
 	legend := httpdto.Legend{Metric: metric, Unit: unit, Dataset: dataset, ScaleKind: "NONE"}
-	if metric == domain.MetricAQI {
-		reason := "METHOD_NOT_APPROVED"
-		legend.Reason = &reason
-	}
 	legend.Bins = []any{}
 	return httpdto.OverviewResponse{
 		Dataset: dataset, ServerTime: now, Stations: stations, Selected: selected,
@@ -338,6 +359,54 @@ func (s *Service) historyRange(ctx context.Context, dataset domain.Dataset, stat
 		points = append(points, point)
 	}
 	return httpdto.HistoryResponse{Dataset: dataset, StationID: stationID, Metric: metric, Unit: unit, PeriodStart: start.UTC(), PeriodEnd: end.UTC(), Points: points}, nil
+}
+
+// aqiMetric computes the CPCB National AQI for one station over the 24 hours
+// ending at end, from the hourly values already read for each pollutant.
+func (s *Service) aqiMetric(station Station, start, end, now time.Time, series map[domain.Metric][]ports.HourRead) (*httpdto.Reading, string) {
+	if len(series) == 0 || s.t0.IsZero() {
+		return nil, "METADATA_PENDING"
+	}
+	hours := make(map[domain.Metric][]aggregate.AQIHour, len(series))
+	fingerprint := sha256.New()
+	pending := false
+	for _, pollutant := range aggregate.AQIPollutants {
+		for _, status := range series[pollutant] {
+			hour := aggregate.AQIHour{}
+			if status.Dirty {
+				pending = true
+			} else if status.Found && status.Bucket.Quality == domain.QualityValid && status.Bucket.Value != nil {
+				hour = aggregate.AQIHour{Value: status.Bucket.Value, MeasuredAt: status.Bucket.LatestMeasuredAt}
+				fingerprint.Write([]byte(status.Bucket.InputFingerprint))
+			}
+			hours[pollutant] = append(hours[pollutant], hour)
+		}
+	}
+	result := aggregate.ComputeAQI(hours)
+	if result.Value == nil {
+		if pending {
+			return nil, "RECOMPUTATION_PENDING"
+		}
+		if start.Before(s.t0) {
+			return nil, "INSUFFICIENT_HISTORY"
+		}
+		return nil, result.Reason
+	}
+	reading := derivedDTO(station, domain.MetricAQI, domain.DatasetLive, "", start, end, hex.EncodeToString(fingerprint.Sum(nil)))
+	reading.Value = result.Value
+	reading.MeasuredAt = result.LatestMeasured
+	reading.Category = stringPtr(result.Category)
+	dominant := result.Dominant
+	reading.DominantPollutant = &dominant
+	reading.MethodVersion = stringPtr(aggregate.AQIMethodVersion)
+	reading.Quality = domain.QualityValid
+	if reference, ok := station.References[result.Dominant]; ok && result.LatestMeasured != nil &&
+		now.Sub(*result.LatestMeasured) > time.Duration(reference.StaleAfterSeconds)*time.Second {
+		reading.Quality = domain.QualityStale
+		reading.Reason = stringPtr("STALE")
+		return reading, "STALE"
+	}
+	return reading, ""
 }
 
 func (s *Service) windowMetric(station Station, metric domain.Metric, start, end, now time.Time, hours []ports.HourRead) (*httpdto.Reading, string) {

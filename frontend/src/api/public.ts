@@ -1,5 +1,5 @@
 export const METRICS = {
-  aqi: 'AQI',
+  aqi: 'AQI (CPCB)',
   pm25: 'PM₂.₅',
   pm10: 'PM₁₀',
   co: 'Carbon monoxide (CO)',
@@ -26,6 +26,8 @@ export interface Reading {
   reason?: string;
   periodStart?: string;
   periodEnd?: string;
+  category?: string;
+  dominantPollutant?: string;
 }
 
 export interface Station {
@@ -91,7 +93,9 @@ function reading(value: unknown): value is Reading {
     (value.coverageFraction === undefined || (number(value.coverageFraction) && value.coverageFraction >= 0 && value.coverageFraction <= 1)) &&
     (value.reason === undefined || text(value.reason)) &&
     (value.periodStart === undefined || time(value.periodStart)) &&
-    (value.periodEnd === undefined || time(value.periodEnd));
+    (value.periodEnd === undefined || time(value.periodEnd)) &&
+    (value.category === undefined || text(value.category)) &&
+    (value.dominantPollutant === undefined || text(value.dominantPollutant));
 }
 
 function station(value: unknown): value is Station {

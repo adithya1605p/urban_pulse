@@ -247,7 +247,7 @@ func TestPublicOverviewRouteUsesPendingSeedProjection(t *testing.T) {
 	if body.Selected != nil || len(body.Stations) != 14 || len(body.StationMetrics) != 14 {
 		t.Fatalf("unexpected overview body: %+v", body)
 	}
-	if body.StationMetrics[0].Reading != nil || body.StationMetrics[0].Reason != "METHOD_NOT_APPROVED" {
+	if body.StationMetrics[0].Reading != nil || body.StationMetrics[0].Reason != "METADATA_PENDING" {
 		t.Fatalf("expected explicit AQI unavailability: %+v", body.StationMetrics[0])
 	}
 }

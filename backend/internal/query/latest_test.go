@@ -123,3 +123,90 @@ func TestWiderWindowsKeepTheirMeaning(t *testing.T) {
 		t.Fatalf("6h window changed meaning: value=%v reason=%s", value, reason)
 	}
 }
+
+const aqiProject = `{"catalogVersion":"aqi-test-v1","t0":"2026-12-22T18:30:00Z","boundaryVersion":null,
+"stations":[{"id":"OAQ:999999","sourceLocationId":999999,"name":"Fictional AQI station","provider":"OpenAQ",
+"enabled":true,"inventoryVerified":true,"licenceApproved":true,"mappingStatus":"PENDING","references":{
+"pm25":{"sensorId":"OAQ-SENSOR:1","staleAfterSeconds":10800,"minimumWindowCoverage":0.75},
+"pm10":{"sensorId":"OAQ-SENSOR:2","staleAfterSeconds":10800,"minimumWindowCoverage":0.75},
+"no2":{"sensorId":"OAQ-SENSOR:3","staleAfterSeconds":10800,"minimumWindowCoverage":0.75}}}],
+"sensors":[
+{"id":"OAQ-SENSOR:1","stationId":"OAQ:999999","sourceSensorId":1,"sourceParameterId":2,"sourceParameterName":"pm25","metric":"pm25","rawUnit":"ug/m3","enabled":true,"metadataVerified":true,"licenceApproved":true},
+{"id":"OAQ-SENSOR:2","stationId":"OAQ:999999","sourceSensorId":2,"sourceParameterId":1,"sourceParameterName":"pm10","metric":"pm10","rawUnit":"ug/m3","enabled":true,"metadataVerified":true,"licenceApproved":true},
+{"id":"OAQ-SENSOR:3","stationId":"OAQ:999999","sourceSensorId":3,"sourceParameterId":7,"sourceParameterName":"no2","metric":"no2","rawUnit":"ug/m3","enabled":true,"metadataVerified":true,"licenceApproved":true}]}`
+
+// sensorHours answers by sensor and hour, so several pollutants can differ.
+type sensorHours map[string]map[time.Time]ports.HourRead
+
+func (f sensorHours) ReadHours(_ context.Context, windows []domain.DirtyHour) ([]ports.HourRead, error) {
+	out := make([]ports.HourRead, len(windows))
+	for i, window := range windows {
+		if status, ok := f[window.SensorID][window.HourStart.UTC()]; ok {
+			status.Bucket.Window = window
+			out[i] = status
+		}
+	}
+	return out, nil
+}
+
+func aqiOverview(t *testing.T, now time.Time, hours sensorHours) (value *float64, category, dominant, reason string) {
+	t.Helper()
+	project, err := catalog.LoadProject(strings.NewReader(aqiProject))
+	if err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewCatalogService(project, hours, func() time.Time { return now })
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := service.Overview(context.Background(), domain.DatasetLive, "", domain.MetricAQI, time.Hour, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, metric := range response.StationMetrics {
+		if metric.StationID != "OAQ:999999" {
+			continue
+		}
+		if metric.Reason != nil {
+			reason = *metric.Reason
+		}
+		if metric.Reading != nil {
+			value, category = metric.Reading.Value, *metric.Reading.Category
+			dominant = string(*metric.Reading.DominantPollutant)
+		}
+		return
+	}
+	t.Fatal("station missing")
+	return
+}
+
+func fill(first time.Time, count int, value float64) map[time.Time]ports.HourRead {
+	out := map[time.Time]ports.HourRead{}
+	for i := 0; i < count; i++ {
+		hour := first.Add(time.Duration(i) * time.Hour)
+		out[hour] = validHour(hour, value)
+	}
+	return out
+}
+
+func TestOverviewComputesTheCPCBAQI(t *testing.T) {
+	now := time.Date(2026, 12, 23, 18, 31, 0, 0, time.UTC) // window 18:30Z-18:30Z, 24 hours
+	first := time.Date(2026, 12, 22, 18, 30, 0, 0, time.UTC)
+	value, category, dominant, reason := aqiOverview(t, now, sensorHours{
+		"OAQ-SENSOR:1": fill(first, 20, 75), "OAQ-SENSOR:2": fill(first, 20, 80), "OAQ-SENSOR:3": fill(first, 20, 30),
+	})
+	if value == nil || *value != 150 || category != "Moderate" || dominant != "pm25" {
+		t.Fatalf("expected AQI 150 Moderate from PM2.5, got %v %s %s reason=%s", value, category, dominant, reason)
+	}
+}
+
+func TestOverviewAQINeedsSixteenHours(t *testing.T) {
+	now := time.Date(2026, 12, 23, 6, 31, 0, 0, time.UTC) // only 12 hours since T0
+	first := time.Date(2026, 12, 22, 18, 30, 0, 0, time.UTC)
+	value, _, _, reason := aqiOverview(t, now, sensorHours{
+		"OAQ-SENSOR:1": fill(first, 12, 75), "OAQ-SENSOR:2": fill(first, 12, 80), "OAQ-SENSOR:3": fill(first, 12, 30),
+	})
+	if value != nil || reason != "INSUFFICIENT_HISTORY" {
+		t.Fatalf("expected no AQI before 16 hours of history, got %v reason=%s", value, reason)
+	}
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { bandFor, hasBands, legendFor, NO_DATA_COLOUR } from '../api/bands';
+import { bandFor, hasBands, legendFor, legendUnit, NO_DATA_COLOUR } from '../api/bands';
 import { createBasemaps, initialBasemap, saveBasemap } from './basemaps';
 import { formatReading, formatTime, METRICS, reasonLabel, type PublicMetric, type Reading, type Station } from '../api/public';
 
@@ -36,6 +36,9 @@ function tooltip(station: Station, value: StationValue | undefined, metric: Publ
   const reading = value?.reading;
   const band = bandFor(metric, reading);
   line(box, `${METRICS[metric]}: ${formatReading(reading)}${band && hasBands(metric) ? ` · ${band.label}` : ''}`);
+  if (reading?.dominantPollutant) {
+    line(box, `Dominant pollutant: ${METRICS[reading.dominantPollutant as PublicMetric] ?? reading.dominantPollutant}`);
+  }
   if (reading?.periodStart && reading.periodEnd) {
     line(box, `Hour: ${formatTime(reading.periodStart)} – ${formatTime(reading.periodEnd).replace(/^.*, /, '')}`);
   }
@@ -121,7 +124,7 @@ export default function StationMap({ stations, values, metric, selected, onSelec
         {legend.map(row => (
           <li key={row.label} className="flex items-center gap-1.5">
             <span aria-hidden className="inline-block h-3 w-3 rounded-full border border-black/30" style={{ background: row.colour }} />
-            {row.label} <span className={mutedClass}>({row.range} µg/m³)</span>
+            {row.label} <span className={mutedClass}>({row.range}{legendUnit(metric)})</span>
           </li>
         ))}
         <li className="flex items-center gap-1.5">
@@ -133,7 +136,9 @@ export default function StationMap({ stations, values, metric, selected, onSelec
           Stale (over 3 hours old)
         </li>
       </ul>
-      {legend.length > 0 && <p className={`mt-1 text-sm ${mutedClass}`}>Colours are indicative, based on CPCB National AQI concentration breakpoints; the official AQI is not computed yet.</p>}
+      {legend.length > 0 && <p className={`mt-1 text-sm ${mutedClass}`}>{metric === 'aqi'
+        ? 'CPCB National AQI categories: the worst pollutant sub-index over the last 24 hours.'
+        : 'Colours are indicative single-pollutant bands from the CPCB National AQI breakpoints; choose AQI for the official index.'}</p>}
     </section>
   );
 }

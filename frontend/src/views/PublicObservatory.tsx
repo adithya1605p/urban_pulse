@@ -109,7 +109,8 @@ export default function PublicObservatory() {
             <p>Reference stations may lack verified metadata, sensor coverage, or a ward assignment. Compare readings over the same metric and window.</p>
             <p>Missing values, stale readings and partial coverage are marked in the station table.</p>
             <p>The 1h view shows each station's latest published hour, at most six hours old. Sources publish about 90 minutes late, and readings older than three hours are marked stale.</p>
-            <p>Map colours are indicative, using CPCB National AQI concentration breakpoints for single pollutants. The official AQI is not computed yet. Map data © OpenStreetMap contributors.</p>
+            <p>AQI follows the CPCB National Air Quality Index: 24-hour averages for PM₂.₅, PM₁₀, NO₂ and SO₂ (at least 16 hours), the highest 8-hour average for CO and O₃ (at least 6 of 8 hours), and the worst sub-index once three pollutants including PM₂.₅ or PM₁₀ are available. NH₃ and lead are not measured at these stations.</p>
+            <p>Map colours for single pollutants are indicative bands from the same breakpoints. Basemaps © OpenStreetMap contributors, CARTO, Esri and OpenTopoMap.</p>
           </section>
         ) : (
           <>
@@ -146,7 +147,8 @@ export default function PublicObservatory() {
                     : <><strong>{data.coverage.enabledStationCount}</strong> enabled</>}</p>
                   <p className={muted}>{data.coverage.t0 ? `LIVE start time: ${formatTime(data.coverage.t0)}`
                     : 'The map shows reference locations. Live readings will appear after sensor verification and collection begin.'}</p>
-                  {windowStart && windowEnd && (latestView
+                  {metric === 'aqi' ? <p className={muted}>CPCB National AQI for the 24 hours to {windowEnd ? formatTime(windowEnd) : 'now'}: 24-hour averages for PM₂.₅, PM₁₀, NO₂ and SO₂, the highest 8-hour average for CO and O₃. It needs 16 hours of data, at least three pollutants and one of PM₂.₅ or PM₁₀; the window selector does not apply.</p>
+                    : windowStart && windowEnd && (latestView
                     ? <p className={muted}>Latest published hour for each station, up to six hours before {formatTime(windowEnd)}. Sources publish about 90 minutes late; each reading shows its own hour.</p>
                     : <p className={muted}>{formatTime(windowStart)} to {formatTime(windowEnd)}</p>)}
                 </section>
@@ -157,6 +159,8 @@ export default function PublicObservatory() {
                     <h2 id="selected-station" className="text-xl font-semibold">{station.name}</h2>
                     <p className={muted}>{station.id} · {station.wardId ? `Ward ${station.wardId}` : 'Ward assignment unavailable'}</p>
                     <p className="mt-3 text-2xl font-semibold">{formatReading(selection?.reading)}</p>
+                    {selection?.reading?.category && <p>{selection.reading.category}{selection.reading.dominantPollutant
+                      ? ` · dominant pollutant ${METRICS[selection.reading.dominantPollutant as PublicMetric] ?? selection.reading.dominantPollutant}` : ''}</p>}
                     <p>{reasonLabel(selection?.reason || selection?.reading?.reason)}</p>
                     {selection?.reading?.periodStart && selection.reading.periodEnd &&
                       <p className={muted}>Hour {formatTime(selection.reading.periodStart)} to {formatTime(selection.reading.periodEnd)}</p>}

@@ -2,14 +2,15 @@ import type { PublicMetric, Reading } from './public';
 
 // Indicative concentration bands from the CPCB National AQI breakpoints
 // (upper bound of each category, µg/m³; CO converted from mg/m³). They colour
-// the map only: averaging periods differ from the official index, so the
-// labels say "indicative" until an AQI method is approved.
+// the map only: hourly averages are not the official index, so single
+// pollutants are labelled "indicative"; the AQI metric uses the index bands.
 export const BAND_LABELS = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe'] as const;
 export const BAND_COLOURS = ['#2e7d32', '#8bc34a', '#fbc02d', '#f57c00', '#d32f2f', '#7b1f1f'] as const;
 export const NO_DATA_COLOUR = '#9e9e9e';
 export const UNBANDED_COLOUR = '#1e88e5';
 
 const UPPER_BOUNDS: Partial<Record<PublicMetric, readonly number[]>> = {
+  aqi: [50, 100, 200, 300, 400],
   pm25: [30, 60, 90, 120, 250],
   pm10: [50, 100, 250, 350, 430],
   no2: [40, 80, 180, 280, 400],
@@ -37,6 +38,11 @@ export function bandFor(metric: PublicMetric, reading: Reading | null | undefine
   const index = bounds.findIndex(bound => reading.value! <= bound);
   const category = index === -1 ? bounds.length : index;
   return { label: BAND_LABELS[category], colour: BAND_COLOURS[category] };
+}
+
+/** Unit shown in the legend: AQI is a unitless index. */
+export function legendUnit(metric: PublicMetric) {
+  return metric === 'aqi' ? '' : ' µg/m³';
 }
 
 /** The legend rows for a metric, e.g. "0–30", "31–60" … "> 250". */
