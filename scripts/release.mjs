@@ -194,7 +194,8 @@ export function pipelinePolicies(s) {
   const arn = (service, resource) => `arn:aws:${service}:${s.region}:${s.accountId}:${resource}`;
   const table = (name) => arn('dynamodb', `table/${name}`);
   const bucket = `arn:aws:s3:::${s.dataBucket}`;
-  const logs = (fn) => ({ Sid: 'OwnLogs', Effect: 'Allow', Action: ['logs:CreateLogStream', 'logs:PutLogEvents'], Resource: arn('logs', `log-group:/aws/lambda/${fn}:log-stream:*`) });
+  const logs = (fn) => ({ Sid: 'OwnLogs', Effect: 'Allow', Action: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
+    Resource: [arn('logs', `log-group:/aws/lambda/${fn}`), arn('logs', `log-group:/aws/lambda/${fn}:log-stream:*`)] });
   return {
     'collector-role-policy.json': { Version: '2012-10-17', Statement: [
       { Sid: 'SourceKey', Effect: 'Allow', Action: 'ssm:GetParameter', Resource: arn('ssm', `parameter${s.openaqKeyParameter}`) },
