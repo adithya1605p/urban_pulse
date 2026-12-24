@@ -1,0 +1,35 @@
+# Private API instance. Installed by deploy/install/install-api.sh.
+[Unit]
+Description=UrbanPulse API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=urbanpulse-api
+Group=urbanpulse-api
+EnvironmentFile=/etc/urbanpulse/api.env
+ExecStart=/opt/urbanpulse/api/current/urbanpulse-api
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=20
+LimitNOFILE=65536
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

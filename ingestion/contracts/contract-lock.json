@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.0.0",
+  "upstreamPath": "backend/contracts/ingestion-batch.schema.json",
+  "upstreamCommit": "f81eb095701041bfc0eaef030ea6f9ed101d10e5",
+  "sha256": "66ac06653703d2fc166a5d0ca93a306ed9afb1cbb0cdef7be9d9c60272101178"
+}

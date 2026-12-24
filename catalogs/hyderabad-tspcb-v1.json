@@ -1,0 +1,3385 @@
+{
+  "catalogVersion": "hyderabad-tspcb-v1",
+  "t0": "2026-12-22T18:30:00Z",
+  "stations": [
+    {
+      "id": "OAQ:5599",
+      "sourceLocationId": 5599,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12235400",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12235399",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12235398",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12235395",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12235402",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12235397",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Bollaram Industrial Area, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.540891,
+      "longitude": 78.358528,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:5623",
+      "sourceLocationId": 5623,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "co": {
+          "sensorId": "OAQ-SENSOR:12242116",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12242119",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12242121",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12242120",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12242123",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12242118",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Central University, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.460103,
+      "longitude": 78.334361,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:344103",
+      "sourceLocationId": 344103,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237096",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237097",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237098",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237100",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237093",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237095",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "ECIL Kapra, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.470431,
+      "longitude": 78.566959,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:5645",
+      "sourceLocationId": 5645,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12235406",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12235408",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12235409",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12235407",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12235411",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12235404",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "ICRISAT Patancheru, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.5184,
+      "longitude": 78.278777,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:5624",
+      "sourceLocationId": 5624,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12235504",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12235503",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12235505",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12235500",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12235502",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12235507",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "IDA Pashamylaram, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.5316895,
+      "longitude": 78.218939,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:344144",
+      "sourceLocationId": 344144,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237106",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237107",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237105",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237109",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237104",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237102",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "IITH Kandi, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.585704999999997,
+      "longitude": 78.126199,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:346258",
+      "sourceLocationId": 346258,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237161",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237160",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237159",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237163",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237156",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237158",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Kokapet, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.393559,
+      "longitude": 78.33919399999999,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:344104",
+      "sourceLocationId": 344104,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237125",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237124",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237123",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237122",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237127",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237120",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Kompally Municipal Office, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.544898999999997,
+      "longitude": 78.486949,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:344142",
+      "sourceLocationId": 344142,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237134",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237133",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237132",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237129",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237136",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237131",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Nacharam_TSIIC IALA, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.429398,
+      "longitude": 78.569354,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:352465",
+      "sourceLocationId": 352465,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237088",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237089",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237087",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237091",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237086",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237084",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "New Malakpet, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.37206,
+      "longitude": 78.50864,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:346257",
+      "sourceLocationId": 346257,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12242161",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12242162",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12242163",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12242164",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12242166",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12242159",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Ramachandrapuram, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.528544,
+      "longitude": 78.28619499999999,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:5647",
+      "sourceLocationId": 5647,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12242129",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12242128",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12242125",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12242127",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12242131",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Sanathnagar, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.4559458,
+      "longitude": 78.4332152,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:344140",
+      "sourceLocationId": 344140,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12237114",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12237115",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12237116",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12237111",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12237113",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12237118",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Somajiguda, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.417094,
+      "longitude": 78.457437,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    },
+    {
+      "id": "OAQ:407",
+      "sourceLocationId": 407,
+      "provider": "OpenAQ",
+      "enabled": true,
+      "inventoryVerified": true,
+      "licenceApproved": true,
+      "references": {
+        "o3": {
+          "sensorId": "OAQ-SENSOR:12235581",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm25": {
+          "sensorId": "OAQ-SENSOR:12235583",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "pm10": {
+          "sensorId": "OAQ-SENSOR:12235582",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "so2": {
+          "sensorId": "OAQ-SENSOR:12235585",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "co": {
+          "sensorId": "OAQ-SENSOR:12235578",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        },
+        "no2": {
+          "sensorId": "OAQ-SENSOR:12235580",
+          "staleAfterSeconds": 10800,
+          "minimumWindowCoverage": 0.75,
+          "hourly": {
+            "version": "tspcb-openaq-15min-v1",
+            "allowedIntervalsSeconds": [
+              900
+            ],
+            "minimumCoverage": 0.75,
+            "nativeIntervalVerified": true,
+            "providerCoverageVerified": true
+          }
+        }
+      },
+      "name": "Zoo Park, Hyderabad - TSPCB",
+      "mappingStatus": "PENDING",
+      "latitude": 17.349694,
+      "longitude": 78.451437,
+      "coordinateSource": "OPENAQ_LOCATION_METADATA"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "OAQ-SENSOR:12235400",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235400,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235399",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235399,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235403",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235403,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235401",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235401,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235398",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235398,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235395",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235395,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14340835",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 14340835,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340834",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 14340834,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340833",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 14340833,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235402",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235402,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235396",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235396,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235397",
+      "stationId": "OAQ:5599",
+      "sourceSensorId": 12235397,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242116",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242116,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242119",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242119,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242121",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242121,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14340846",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 14340846,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242124",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242124,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340845",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 14340845,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242120",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242120,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14340847",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 14340847,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242123",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242123,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242122",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242122,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242118",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242118,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242117",
+      "stationId": "OAQ:5623",
+      "sourceSensorId": 12242117,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237096",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237096,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237097",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237097,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237101",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237101,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237098",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237098,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237099",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237099,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341202",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 14341202,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341203",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 14341203,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341204",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 14341204,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237100",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237100,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237093",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237093,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237094",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237094,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237095",
+      "stationId": "OAQ:344103",
+      "sourceSensorId": 12237095,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235406",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235406,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235412",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235412,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235408",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235408,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235409",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235409,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235407",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235407,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235410",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235410,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340837",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 14340837,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340838",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 14340838,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340836",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 14340836,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235405",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235405,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235411",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235411,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235404",
+      "stationId": "OAQ:5645",
+      "sourceSensorId": 12235404,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235504",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235504,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235508",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235508,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235506",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235506,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235503",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235503,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235505",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235505,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14341846",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 14341846,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341845",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 14341845,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341847",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 14341847,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235500",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235500,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235502",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235502,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235507",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235507,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235501",
+      "stationId": "OAQ:5624",
+      "sourceSensorId": 12235501,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237106",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237106,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237108",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237108,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237107",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237107,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237110",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237110,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237105",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237105,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14342158",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 14342158,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14342159",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 14342159,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14342157",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 14342157,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237109",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237109,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237104",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237104,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237103",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237103,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237102",
+      "stationId": "OAQ:344144",
+      "sourceSensorId": 12237102,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237161",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237161,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237164",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237164,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237162",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237162,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237160",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237160,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237159",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237159,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14341223",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 14341223,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341224",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 14341224,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341225",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 14341225,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237157",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237157,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237163",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237163,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237156",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237156,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237158",
+      "stationId": "OAQ:346258",
+      "sourceSensorId": 12237158,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237125",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237125,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237126",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237126,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237128",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237128,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237124",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237124,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237123",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237123,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14341209",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 14341209,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341208",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 14341208,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341210",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 14341210,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237121",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237121,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237122",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237122,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237127",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237127,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237120",
+      "stationId": "OAQ:344104",
+      "sourceSensorId": 12237120,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237134",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237134,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237133",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237133,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237132",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237132,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237129",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237129,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237137",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237137,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237135",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237135,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341211",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 14341211,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341212",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 14341212,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341213",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 14341213,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237136",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237136,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237130",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237130,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237131",
+      "stationId": "OAQ:344142",
+      "sourceSensorId": 12237131,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237092",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237092,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237088",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237088,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237089",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237089,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237090",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237090,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237087",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237087,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14341201",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 14341201,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341199",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 14341199,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341200",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 14341200,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237091",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237091,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237085",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237085,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237086",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237086,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237084",
+      "stationId": "OAQ:352465",
+      "sourceSensorId": 12237084,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242161",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242161,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242162",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242162,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242165",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242165,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242163",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242163,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242167",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242167,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341217",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 14341217,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341218",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 14341218,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242164",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242164,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14341219",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 14341219,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242160",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242160,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242166",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242166,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242159",
+      "stationId": "OAQ:346257",
+      "sourceSensorId": 12242159,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14340855",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 14340855,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340856",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 14340856,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340857",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 14340857,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242129",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242129,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242130",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242130,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242132",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242132,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242128",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242128,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242126",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242126,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12242125",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242125,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242127",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242127,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12242131",
+      "stationId": "OAQ:5647",
+      "sourceSensorId": 12242131,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237117",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237117,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237114",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237114,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237115",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237115,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237116",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237116,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237119",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237119,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341205",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 14341205,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341207",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 14341207,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14341206",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 14341206,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237111",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237111,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237112",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237112,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12237113",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237113,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12237118",
+      "stationId": "OAQ:344140",
+      "sourceSensorId": 12237118,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235581",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235581,
+      "sourceParameterId": 3,
+      "sourceParameterName": "o3",
+      "metric": "o3",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235584",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235584,
+      "sourceParameterId": 98,
+      "sourceParameterName": "relativehumidity",
+      "metric": "humidity",
+      "rawUnit": "%",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235586",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235586,
+      "sourceParameterId": 100,
+      "sourceParameterName": "temperature",
+      "metric": "temperature",
+      "rawUnit": "c",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235583",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235583,
+      "sourceParameterId": 2,
+      "sourceParameterName": "pm25",
+      "metric": "pm25",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235582",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235582,
+      "sourceParameterId": 1,
+      "sourceParameterName": "pm10",
+      "metric": "pm10",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:14340862",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 14340862,
+      "sourceParameterId": 22,
+      "sourceParameterName": "wind_direction",
+      "metric": "wind_direction",
+      "rawUnit": "deg",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340861",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 14340861,
+      "sourceParameterId": 23,
+      "sourceParameterName": "nox",
+      "metric": "nox",
+      "rawUnit": "ppb",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:14340863",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 14340863,
+      "sourceParameterId": 34,
+      "sourceParameterName": "wind_speed",
+      "metric": "wind_speed",
+      "rawUnit": "m/s",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235585",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235585,
+      "sourceParameterId": 6,
+      "sourceParameterName": "so2",
+      "metric": "so2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235579",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235579,
+      "sourceParameterId": 19843,
+      "sourceParameterName": "no",
+      "metric": "no",
+      "rawUnit": "µg/m³",
+      "enabled": false,
+      "metadataVerified": false,
+      "licenceApproved": false
+    },
+    {
+      "id": "OAQ-SENSOR:12235578",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235578,
+      "sourceParameterId": 4,
+      "sourceParameterName": "co",
+      "metric": "co",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    },
+    {
+      "id": "OAQ-SENSOR:12235580",
+      "stationId": "OAQ:407",
+      "sourceSensorId": 12235580,
+      "sourceParameterId": 5,
+      "sourceParameterName": "no2",
+      "metric": "no2",
+      "rawUnit": "µg/m³",
+      "enabled": true,
+      "metadataVerified": true,
+      "licenceApproved": true
+    }
+  ],
+  "boundaryVersion": null
+}

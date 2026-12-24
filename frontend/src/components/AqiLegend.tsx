@@ -4,7 +4,6 @@ import { getAqiBand, getAqiColors } from '../data/observatoryData';
 interface AqiLegendProps {
   showDemoMarker?: boolean;
   compact?: boolean;
-  tv?: boolean;
 }
 
 const BANDS = [
@@ -17,25 +16,7 @@ const BANDS = [
   { band: 'Missing' as const, label: '— Unavailable', short: '— Missing' },
 ];
 
-export function AqiLegend({ showDemoMarker = true, compact = false, tv = false }: AqiLegendProps) {
-  if (tv) {
-    return (
-      <div className="grid grid-cols-7 gap-1.5">
-        {BANDS.map((b) => {
-          const colors = getAqiColors(b.band);
-          return (
-            <span
-              key={b.band}
-              className={`py-1.5 px-1.5 rounded-md text-center text-[11.5px] font-medium tabular-nums whitespace-nowrap truncate ${colors.bg} ${colors.text}`}
-            >
-              {b.label}
-            </span>
-          );
-        })}
-      </div>
-    );
-  }
-
+export function AqiLegend({ showDemoMarker = true, compact = false }: AqiLegendProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
       <div className="flex flex-wrap items-center gap-1.5">

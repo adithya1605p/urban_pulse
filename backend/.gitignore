@@ -1,1 +1,23 @@
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Build artifacts
+dist/
+bin/
+*.exe
+*.test
+
+# Test coverage
+coverage.out
+coverage.html
+
+# Temporary files
+tmp/
+*.log
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db

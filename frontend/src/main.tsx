@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
+import PublicObservatory from './views/PublicObservatory';
 import './index.css';
 
 // Tier 1 Google Maps quota & auth failure guard (dispatches event handled in App.tsx)
@@ -17,4 +17,16 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-createRoot(document.getElementById('root')!).render(<App />);
+const root = createRoot(document.getElementById('root')!);
+if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_PROTOTYPE === 'true') {
+  void import('./App').then(({ default: Prototype }) => root.render(
+    <>
+      <p className="bg-light-demo-tint p-2 text-center font-semibold text-light-on-demo-tint">
+        Local prototype · all measurements and operator actions are simulated
+      </p>
+      <Prototype />
+    </>,
+  ));
+} else {
+  root.render(<PublicObservatory />);
+}

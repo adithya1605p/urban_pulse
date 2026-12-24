@@ -1,6 +1,6 @@
 {
   "name": "UrbanPulse",
-  "description": "Hyderabad Civic Environmental Observatory for monitoring regional air quality, GHMC wards, operator alerts, isolated DEMO simulations, and 10-foot public TV displays.",
+  "description": "Hyderabad Civic Environmental Observatory for monitoring regional air quality, GHMC wards, operator alerts, and isolated DEMO simulations.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

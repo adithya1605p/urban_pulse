@@ -1,0 +1,372 @@
+openapi: 3.1.0
+info:
+  title: UrbanPulse API
+  version: 0.3.0-proposed
+  description: >-
+    Proposed first public-query contract. The DTO names and null semantics are
+    implemented locally but remain subject to frontend and data-owner sign-off.
+    LIVE data is returned only when an approved canonical reading or derived
+    hourly bucket exists. Seed stations may be returned with pending status.
+    Session routes are implemented for local sign-in; the durable auth store
+    for APP_ENV=dev is pending, and those routes answer 503 there until then.
+servers:
+  - url: /api/v1
+security: []
+paths:
+  /auth/login:
+    post:
+      summary: Sign in with a seeded account
+      description: >-
+        Requires the exact application Origin (login CSRF protection) and a
+        strict JSON body. Every credential failure is the same generic 401.
+        Success sets the opaque session cookie (production name
+        __Host-env_session; local development uses env_session_local) with
+        Path=/, HttpOnly, Secure, SameSite=Lax, no Domain, and an absolute
+        8 hour lifetime. Any previous session presented is revoked.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/me:
+    get:
+      summary: Current session user and CSRF token
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Active session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/logout:
+    post:
+      summary: Revoke the current session and clear the cookie
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/CSRFToken'
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /public/stations:
+    get:
+      operationId: listPublicStations
+      summary: List public stations
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+        - name: runId
+          in: query
+          description: Reserved for DEMO. Public DEMO runs currently return 503.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Station registry projection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /public/overview:
+    get:
+      operationId: getPublicOverview
+      summary: Read the public station overview
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+        - $ref: '#/components/parameters/Metric'
+        - $ref: '#/components/parameters/Window'
+        - name: stationId
+          in: query
+          schema: { type: string }
+        - name: runId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Bulk station metrics over the same completed IST window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /public/stations/{stationId}/readings:
+    get:
+      operationId: getStationReadings
+      summary: Read a station's completed hourly history
+      parameters:
+        - name: stationId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/Dataset'
+        - name: metric
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/LiveRawMetric' }
+        - $ref: '#/components/parameters/Window'
+        - name: from
+          in: query
+          description: Inclusive UTC hour boundary. Supply with to instead of window.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Exclusive UTC hour boundary. Supply with from instead of window.
+          schema: { type: string, format: date-time }
+        - name: runId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Bounded hourly history with explicit gaps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-env_session
+      description: Opaque session token; stored server-side only as a SHA-256 digest.
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Must equal the configured application origin exactly.
+      schema: { type: string }
+    CSRFToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: The csrfToken from login or /auth/me, kept in memory by the client.
+      schema: { type: string }
+    Dataset:
+      name: dataset
+      in: query
+      schema: { type: string, enum: [LIVE, DEMO], default: LIVE }
+    Metric:
+      name: metric
+      in: query
+      schema:
+        anyOf:
+          - $ref: '#/components/schemas/LiveRawMetric'
+          - const: aqi
+        default: aqi
+    Window:
+      name: window
+      in: query
+      schema: { type: string, enum: [1h, 6h, 24h, 7d], default: 1h }
+  responses:
+    Unauthenticated:
+      description: Invalid credentials or missing, expired or revoked session (generic)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Origin or CSRF check failed, or the role is not permitted
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Too many failed sign-in attempts
+      headers:
+        Retry-After: { schema: { type: integer, minimum: 1 } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid or incompatible query
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Unknown station
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: Requested dataset or data dependency unavailable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1 }
+        password: { type: string, minLength: 1 }
+    SessionUser:
+      type: object
+      additionalProperties: false
+      required: [id, username, role, assignedWardId, csrfToken]
+      properties:
+        id: { type: string, description: Opaque user ID }
+        username: { type: string }
+        role: { type: string, enum: [WARD_OPERATOR, ADMIN] }
+        assignedWardId:
+          type: [string, 'null']
+          description: Verified ward for WARD_OPERATOR; null for ADMIN.
+        csrfToken: { type: string, description: Agreed extension; memory-only on the client. }
+    LiveRawMetric:
+      type: string
+      enum: [pm25, pm10, co, 'no', no2, nox, o3, so2, temperature, humidity, wind_speed, wind_direction]
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        fieldErrors:
+          type: object
+          additionalProperties: { type: string }
+    Station:
+      type: object
+      required: [id, name, provider, latitude, longitude, coordinateSource, wardId, mappingStatus, inventoryStatus, coverage, enabled, dataset, metrics, lastMeasuredAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        provider: { type: string }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        coordinateSource: { type: string }
+        wardId: { type: [string, 'null'] }
+        mappingStatus: { type: string }
+        inventoryStatus: { type: string }
+        coverage: { type: string }
+        enabled: { type: boolean }
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        metrics:
+          type: array
+          items: { type: string }
+        lastMeasuredAt: { type: [string, 'null'], format: date-time }
+    Reading:
+      type: object
+      required: [id, stationId, wardId, metric, value, unit, dataset, sourceKind, provider, measuredAt, ingestedAt, quality]
+      properties:
+        id: { type: string }
+        stationId: { type: string }
+        wardId: { type: [string, 'null'] }
+        metric: { type: string }
+        value: { type: [number, 'null'] }
+        unit: { type: string }
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        sourceKind: { type: string, enum: [OBSERVED, DERIVED, SIMULATED] }
+        provider: { type: string }
+        measuredAt: { type: [string, 'null'], format: date-time }
+        ingestedAt: { type: [string, 'null'], format: date-time }
+        quality: { type: string, enum: [VALID, STALE, MISSING, INVALID] }
+        reason: { type: string }
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        runId: { type: string }
+        windowMinutes: { type: integer }
+        staleAfterSeconds: { type: integer }
+        methodVersion: { type: string }
+        boundaryVersion: { type: string }
+        sampleCount: { type: integer, minimum: 0 }
+        coverageFraction: { type: number }
+    StationMetric:
+      type: object
+      required: [stationId, reading]
+      properties:
+        stationId: { type: string }
+        reading: { anyOf: [{ $ref: '#/components/schemas/Reading' }, { type: 'null' }] }
+        reason: { type: string }
+    Coverage:
+      type: object
+      required: [seedStationCount, scopeLabel, asOf, t0, boundaryVersion]
+      properties:
+        seedStationCount: { type: integer }
+        verifiedStationCount: { type: [integer, 'null'] }
+        enabledStationCount: { type: [integer, 'null'] }
+        freshReportingStationCount: { type: [integer, 'null'] }
+        validSelectedMetricStationCount: { type: [integer, 'null'] }
+        insideVerifiedBoundaryCount: { type: [integer, 'null'] }
+        outsideVerifiedBoundaryCount: { type: [integer, 'null'] }
+        mappingPendingStationCount: { type: [integer, 'null'] }
+        verifiedWardCount: { type: [integer, 'null'] }
+        wardsWithMeasuredStationCount: { type: [integer, 'null'] }
+        scopeLabel: { type: string }
+        asOf: { type: [string, 'null'], format: date-time }
+        t0: { type: [string, 'null'], format: date-time }
+        boundaryVersion: { type: [string, 'null'] }
+        windowStart: { type: string, format: date-time }
+        windowEnd: { type: string, format: date-time }
+    StationsResponse:
+      type: object
+      required: [dataset, stations, asOf]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        stations: { type: array, items: { $ref: '#/components/schemas/Station' } }
+        asOf: { type: [string, 'null'], format: date-time }
+    OverviewResponse:
+      type: object
+      required: [dataset, serverTime, stations, station, readings, stationMetrics, coverage, advisories, legend]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        serverTime: { type: string, format: date-time }
+        stations: { type: array, items: { $ref: '#/components/schemas/Station' } }
+        station: { anyOf: [{ $ref: '#/components/schemas/Station' }, { type: 'null' }] }
+        readings: { type: array, items: { $ref: '#/components/schemas/Reading' } }
+        stationMetrics: { type: array, items: { $ref: '#/components/schemas/StationMetric' } }
+        coverage: { $ref: '#/components/schemas/Coverage' }
+        advisories: { type: array, items: {} }
+        legend: { type: object, additionalProperties: true }
+    ReadingPoint:
+      type: object
+      required: [periodStart, periodEnd, reading]
+      properties:
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        reading: { anyOf: [{ $ref: '#/components/schemas/Reading' }, { type: 'null' }] }
+        reason: { type: string }
+    HistoryResponse:
+      type: object
+      required: [dataset, stationId, metric, unit, periodStart, periodEnd, points]
+      properties:
+        dataset: { type: string, enum: [LIVE, DEMO] }
+        stationId: { type: string }
+        metric: { type: string }
+        unit: { type: string }
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        points: { type: array, items: { $ref: '#/components/schemas/ReadingPoint' } }

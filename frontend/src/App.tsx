@@ -29,7 +29,6 @@ import { AdvisoriesView } from './views/AdvisoriesView';
 import { MethodologyView } from './views/MethodologyView';
 import { WardOperatorAlertsView } from './views/WardOperatorAlertsView';
 import { AdminSimulationLabView } from './views/AdminSimulationLabView';
-import { TvDisplayView } from './views/TvDisplayView';
 
 const THEME_STORAGE_KEY = 'urbanpulse_theme';
 const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
@@ -114,7 +113,6 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Support simple hash navigation so deep links like #display work
   useEffect(() => {
     const applyHash = () => {
       const hash = window.location.hash.replace('#', '').toLowerCase();
@@ -129,7 +127,6 @@ export default function App() {
         alerts: 'operator',
         demo: 'admin',
         admin: 'admin',
-        display: 'display',
       };
       if (hash && map[hash]) {
         setActiveRoute(map[hash]);
@@ -290,19 +287,6 @@ export default function App() {
   };
 
   // Dedicated standalone full-viewport screens (match Stitch exports)
-  if (activeRoute === 'display') {
-    return wrapWithMaps(
-      <TvDisplayView
-        stations={stations}
-        selectedStationId={selectedStationId}
-        onSelectStation={setSelectedStationId}
-        onNavigate={handleNavigate}
-        simulating={isSimulating}
-        istTime={simIstTime}
-      />
-    );
-  }
-
   if (activeRoute === 'operator') {
     return (
       <>

@@ -1,0 +1,2 @@
+backend/contracts/ingestion-batch.schema.json -text
+ingestion/contracts/upstream/ingestion-batch.schema.json -text
